@@ -1,7 +1,6 @@
-import Icon from "../../../shared/components/Icon.jsx";
-import Badge from "../../../shared/components/Badge.jsx";
-import MatchIndicator from "../../../shared/components/skills/MatchIndicator.jsx";
-
+import Icon from "../../shared/components/Icon.jsx";
+import Badge from "../../shared/components/Badge.jsx";
+import MatchIndicator from "../../shared/components/skills/MatchIndicator.jsx";
 export default function JourneyPreview() {
   return (
     <div className="landing-showcase" aria-label="مثال توضيحي لتجربة نقلة">
