@@ -16,7 +16,6 @@ export default function PublicLayout() {
     ["benefits", "لماذا نَقلة؟"],
     ["paths", "المسارات"],
     ["how-it-works", "كيف تعمل؟"],
-    ["faq", "أسئلة شائعة"],
   ];
   return (
     <>
@@ -36,6 +35,7 @@ export default function PublicLayout() {
                   className={section === id ? "active" : ""}
                   aria-current={section === id ? "location" : undefined}
                   onClick={() => setMenuOpen(false)}
+                  
                 >
                   {label}
                 </Link>
@@ -86,8 +86,8 @@ export default function PublicLayout() {
       </main>
       <footer className="public-footer">
         <Brand />
-        <span>خطوة واعية، لمستقبل أوضح.</span>
-        <span>نموذج تفاعلي · بيانات توضيحية</span>
+        <span>مهارة اليوم، نَقلة الغد.</span>
+        <span></span>
       </footer>
     </>
   );

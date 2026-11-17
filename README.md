@@ -977,4 +977,3 @@ dist/
 ---
 
 **Naqlah Frontend — Graduation Project**
-
