@@ -34,7 +34,8 @@ export default function CareersPage() {
   return (
     <div className="public-container">
       {state.logged && state.onboarding && <Stepper step={4} />}
-      <div className="careers-intro">
+      {(!state.logged || !ready) && (
+<div className="careers-intro">
         <div className="eyebrow" style={{ justifyContent: "center" }}>
           {state.logged ? "الخطوة التالية، قرارك" : "اكتشف احتمالاتك"}
         </div>
@@ -48,10 +49,11 @@ export default function CareersPage() {
             ? "اختر إجابتك أولًا. إن لم تحدد مجالًا بعد، يساعدك الاستبيان على استكشاف اهتماماتك."
             : "تعرّف على المسارات، ثم أنشئ حسابك لتراجع مهاراتك وتبني خطتك."}
         </p>
-      </div>
-      {state.logged && (
-        <section
-          className="path-question"
+</div>
+)}
+{state.logged && !ready && (
+  <section
+    className="path-question"
           aria-label="اختيار طريقة تحديد المسار"
         >
           <div className="decision">
