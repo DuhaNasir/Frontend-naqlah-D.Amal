@@ -8,6 +8,7 @@ import {
 import { sampleSkills } from "../../pages/auth/services/demoExtraction.js";
 
 const KEY = "naqlah-onboarding-prototype-v1";
+const INTEREST_VERSION = 2;
 export const initialState = () => ({
   logged: false,
   name: "",
@@ -20,6 +21,7 @@ export const initialState = () => ({
   confirmed: [],
   covered: [],
   interests: {},
+  interestVersion: INTEREST_VERSION,
   interestSubmitted: false,
   pathMode: "",
   path: "",
@@ -34,10 +36,20 @@ const Context = import.meta.hot?.data.naqlahContext ?? createContext(null);
 if (import.meta.hot) import.meta.hot.data.naqlahContext = Context;
 function readState() {
   try {
-    return {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+
+    const next = {
       ...initialState(),
-      ...JSON.parse(localStorage.getItem(KEY) || "null"),
+      ...saved,
     };
+
+    if (saved && saved.interestVersion !== INTEREST_VERSION) {
+      next.interests = {};
+      next.interestSubmitted = false;
+      next.interestVersion = INTEREST_VERSION;
+    }
+
+    return next;
   } catch {
     return initialState();
   }
