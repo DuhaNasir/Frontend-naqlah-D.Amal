@@ -35,13 +35,12 @@ export const careerPaths = [
     en: "Mobile Application Development",
     icon: "code",
     desc: "طوّر تطبيقات للهواتف الذكية تلبي احتياجات المستخدمين.",
-    skills: [
-      "API Integration",
-      "Git",
-      "Performance Optimization",
-      "Release Management",
-      "Testing",
-    ],
+skills: [
+  "Mobile User Interface Development",
+  "State Management",
+  "Testing",
+  "Adaptive Layouts",
+],
     activity: "أستمتع ببناء تطبيقات الهواتف الذكية وتطوير خصائصها.",
     questions: [
       {
@@ -118,12 +117,10 @@ export const careerPaths = [
     icon: "network",
     desc: "صمّم شبكات الحاسب وحسّن الاتصال بين الأجهزة والأنظمة.",
     skills: [
-      "DNS",
-      "Documentation",
-      "Network Monitoring",
-      "Troubleshooting",
-      "VLANs",
-    ],
+  "DNS",
+  "VLANs",
+  "Network Monitoring",
+],
     activity: "أستمتع بربط الأجهزة وحل مشكلات الاتصال بالشبكات.",
     questions: [
       {
@@ -141,7 +138,7 @@ export const careerPaths = [
   {
     id: "data-analysis",
     name: "تحليل البيانات",
-    en: "Data Analysis",
+    en: "Data Analytics",
     icon: "chart",
     desc: "حلّل البيانات واستخلص نتائج تساعد على فهم المشكلات واتخاذ القرارات.",
     skills: [
