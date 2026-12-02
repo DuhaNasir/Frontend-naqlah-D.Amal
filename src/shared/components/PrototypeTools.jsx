@@ -22,7 +22,7 @@ const screens = [
   ["الأعمال التطبيقية", "/projects"],
   ["الإعدادات", "/settings"],
 ];
-export default function PrototypeTools() {
+export default function PrototypeTools({ inline = false }) {
   const [open, setOpen] = useState(false);
   const { resetDemo } = useNaqlah();
   const navigate = useNavigate();
@@ -33,7 +33,11 @@ export default function PrototypeTools() {
   };
   return (
     <>
-      <button className="eval-fab" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={inline ? "eval-fab eval-fab-inline" : "eval-fab"}
+        onClick={() => setOpen(true)}
+      >
         <Icon name="map" size={16} />
         خريطة التجربة <Badge color="blue">14 شاشة</Badge>
       </button>

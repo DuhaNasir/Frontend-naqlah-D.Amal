@@ -3443,8 +3443,13 @@ small,
   font-size: 12px;
   line-height: 1.9;
 }
-.landing-page + .public-footer {
+.landing-footer {
   margin-top: 0;
+}
+.landing-footer .eval-fab-inline {
+  position: static;
+  z-index: auto;
+  flex: none;
 }
 @media (max-width: 1100px) {
   .landing-header {
@@ -3645,6 +3650,11 @@ small,
 @media (max-width: 540px) {
   .landing-wrap {
     padding-inline: 20px;
+  }
+  .landing-footer {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
   }
   .landing-header {
     padding-inline: 16px;

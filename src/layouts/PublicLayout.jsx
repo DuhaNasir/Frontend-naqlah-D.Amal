@@ -1,56 +1,76 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import Brand from "../shared/components/Brand.jsx";
 import Button from "../shared/components/Button.jsx";
 import Icon from "../shared/components/Icon.jsx";
+import PrototypeTools from "../shared/components/PrototypeTools.jsx";
 import { useNaqlah } from "../shared/context/NaqlahContext.jsx";
+
+const sections = [
+  ["about", "عن نَقلة"],
+  ["benefits", "لماذا نَقلة؟"],
+  ["paths", "المسارات"],
+  ["how-it-works", "كيف تعمل؟"],
+];
+
+function LandingNavigation({ section }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef(null);
+
+  const closeOnEscape = (event) => {
+    if (event.key !== "Escape" || !menuOpen) return;
+    event.preventDefault();
+    setMenuOpen(false);
+    toggle.current?.focus();
+  };
+
+  return (
+    <>
+      <button
+        ref={toggle}
+        type="button"
+        className="icon-btn landing-menu-toggle"
+        onClick={() => setMenuOpen((open) => !open)}
+        onKeyDown={closeOnEscape}
+        aria-expanded={menuOpen}
+        aria-controls="landing-nav"
+        aria-label={menuOpen ? "إغلاق أقسام الصفحة" : "فتح أقسام الصفحة"}
+      >
+        <Icon name="menu" />
+      </button>
+      <nav
+        id="landing-nav"
+        className={`landing-nav ${menuOpen ? "open" : ""}`}
+        aria-label="أقسام الصفحة الرئيسية"
+        onKeyDown={closeOnEscape}
+      >
+        {sections.map(([id, label]) => (
+          <Link
+            to={`/?section=${id}`}
+            key={id}
+            className={section === id ? "active" : ""}
+            aria-current={section === id ? "location" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
 
 export default function PublicLayout() {
   const { state } = useNaqlah();
-  const { pathname, search } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { key, pathname, search } = useLocation();
   const home = pathname === "/";
   const section = new URLSearchParams(search).get("section");
-  const sections = [
-    ["about", "عن نَقلة"],
-    ["benefits", "لماذا نَقلة؟"],
-    ["paths", "المسارات"],
-    ["how-it-works", "كيف تعمل؟"],
-  ];
   return (
     <>
       <header className={`public-header ${home ? "landing-header" : ""}`}>
         <Brand />
         {home ? (
-          <>
-            <nav
-              id="landing-nav"
-              className={`landing-nav ${menuOpen ? "open" : ""}`}
-              aria-label="أقسام الصفحة الرئيسية"
-            >
-              {sections.map(([id, label]) => (
-                <Link
-                  to={`/?section=${id}`}
-                  key={id}
-                  className={section === id ? "active" : ""}
-                  aria-current={section === id ? "location" : undefined}
-                  onClick={() => setMenuOpen(false)}
-                  
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-            <button
-              className="icon-btn landing-menu-toggle"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-expanded={menuOpen}
-              aria-controls="landing-nav"
-              aria-label="فتح أقسام الصفحة"
-            >
-              <Icon name="menu" />
-            </button>
-          </>
+          <LandingNavigation key={key} section={section} />
         ) : (
           <nav className="public-nav" aria-label="التنقل العام">
             <Link to="/">الرئيسية</Link>
@@ -84,10 +104,10 @@ export default function PublicLayout() {
       <main id="main">
         <Outlet />
       </main>
-      <footer className="public-footer">
+      <footer className={home ? "public-footer landing-footer" : "public-footer"}>
         <Brand />
         <span>مهارة اليوم، نَقلة الغد.</span>
-        <span></span>
+        {home ? <PrototypeTools inline /> : <span />}
       </footer>
     </>
   );
