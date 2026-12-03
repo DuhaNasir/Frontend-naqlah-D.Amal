@@ -1,5 +1,12 @@
+.app-content:has(> .practical-work-page) {
+  padding-block-start: 40px;
+}
+
 .practical-work-page {
-  max-width: 960px;
+  --work-card-padding: 32px;
+  --work-item-gap: 16px;
+  --work-divider: #e5e7eb;
+  max-width: 920px;
   margin-inline: auto;
 }
 
@@ -7,18 +14,170 @@
   display: block;
   max-width: 40rem;
   margin-inline: auto;
-  margin-block-end: var(--section-space);
+  margin-block-end: 32px;
   text-align: center;
   text-wrap: balance;
 }
 
+.practical-work-page > .page-heading p {
+  margin-block-start: 8px;
+  line-height: 1.5;
+}
+
+.work-list-card {
+  padding: var(--work-card-padding);
+}
+
+.work-list-card .work-list-heading {
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-block-end: var(--work-item-gap);
+}
+
+.work-list-card .btn.work-list-action {
+  min-height: var(--control-height);
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.work-list-action .button-content {
+  gap: 6px;
+}
+
+.work-list-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.work-list-card .activity-row {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-block: var(--work-item-gap);
+  border-color: var(--work-divider);
+}
+
+.work-list-card .activity-row:last-child {
+  padding-block-end: 0;
+}
+
+.work-item-content {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 18rem;
+  min-width: 0;
+  gap: 12px;
+}
+
+.work-item-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.work-item-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-item-details h3 {
+  font-size: 16px;
+}
+
+.work-item-details .skill-chip {
+  max-width: 100%;
+}
+
+.work-item-details .skill-chip > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.work-list-card > .empty {
+  border-color: var(--work-divider);
+  padding: clamp(20px, 4vw, 36px) 16px;
+}
+
+.work-list-card .ant-empty {
+  margin: 0;
+}
+
+.work-list-card .ant-empty-image {
+  height: 44px;
+  margin-block-end: 12px;
+}
+
+.work-list-card .ant-empty-image svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.work-list-card .ant-empty-description h3 {
+  font-size: 16px;
+}
+
+.work-list-card .ant-empty-description p {
+  margin-block-start: 6px;
+  text-wrap: balance;
+}
+
+.practical-work-modal .work-editor-container {
+  padding: clamp(16px, 3vw, 24px);
+}
+
+.practical-work-modal .work-editor-body {
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.work-editor-form .ant-form-item {
+  margin-block-end: 16px;
+}
+
+.work-editor-form .ant-form-item-label {
+  padding-block-end: 6px;
+}
+
+@media (768px <= width < 1024px) {
+  .app-content:has(> .practical-work-page) {
+    padding-block-start: 32px;
+  }
+
+  .practical-work-page {
+    --work-card-padding: 24px;
+  }
+}
+
 @media (width < 768px) {
+  .app-content:has(> .practical-work-page) {
+    padding-block-start: 24px;
+  }
+
+  .practical-work-page {
+    --work-card-padding: 16px;
+    --work-item-gap: 12px;
+  }
+
+  .practical-work-page > .page-heading {
+    margin-block-end: 24px;
+  }
+
   .practical-work-page > .page-heading h1 {
-    font-size: var(--page-title-size);
     line-height: 1.375;
   }
 
-  .practical-work-page > .page-heading p {
-    line-height: 1.5;
+  .work-item-icon {
+    width: 32px;
+    height: 32px;
   }
 }
