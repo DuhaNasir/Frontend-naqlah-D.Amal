@@ -82,22 +82,16 @@ export default function PublicLayout() {
             </Link>
           </nav>
         )}
-        {(state.logged || (!home && !auth)) && (
+        {(!state.logged && !home && !auth) && (
           <div className="public-action row">
             {!auth && (
               <span className="prototype-pill">
                 <Icon name="lock" size={12} /> نموذج خاص
               </span>
             )}
-            {state.logged ? (
-              <Button to="/dashboard" icon="grid">
-                لوحة التحكم
-              </Button>
-            ) : (
-              <Button to="/auth?mode=login" icon={false}>
-                تسجيل الدخول
-              </Button>
-            )}
+            <Button to="/auth?mode=login" icon={false}>
+              تسجيل الدخول
+            </Button>
           </div>
         )}
       </header>
