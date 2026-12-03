@@ -1,5 +1,5 @@
 .profile-page {
-  --profile-divider: color-mix(in srgb, var(--amber) 21%, white);
+  --profile-divider: #e5e7eb;
   --profile-avatar-size: 76px;
   --profile-section-gap: 24px;
   --profile-intro-gap: 32px;
@@ -8,6 +8,10 @@
   --profile-description-gap: 8px;
   max-width: 720px;
   margin-inline: auto;
+}
+
+.app-content:has(> .profile-page) {
+  padding-block-start: 40px;
 }
 
 .profile-page .page-heading {
@@ -22,6 +26,7 @@
 }
 
 .profile-page .page-heading p {
+  margin-block-start: 8px;
   margin-block-start: 8px;
   font-size: var(--copy-size);
   line-height: 1.5;
@@ -218,8 +223,11 @@
 }
 
 @media (768px <= width < 1024px) {
+  .app-content:has(> .profile-page) {
+    padding-block-start: 32px;
+  }
+
   .profile-page {
-    --profile-section-gap: 20px;
     --profile-intro-gap: 28px;
     --profile-card-padding: 24px;
     --profile-field-gap: 18px;
@@ -227,9 +235,12 @@
 }
 
 @media (width < 768px) {
+  .app-content:has(> .profile-page) {
+    padding-block-start: 24px;
+  }
+
   .profile-page {
     --profile-avatar-size: 60px;
-    --profile-section-gap: 16px;
     --profile-intro-gap: 24px;
     --profile-card-padding: 16px;
     --profile-field-gap: 16px;
