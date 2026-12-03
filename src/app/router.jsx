@@ -32,7 +32,6 @@ const RoadmapPage = lazy(() => import("../pages/roadmap/RoadmapPage.jsx"));
 const PracticalWorkPage = lazy(
   () => import("../pages/practical-work/PracticalWorkPage.jsx"),
 );
-const CoursesPage = lazy(() => import("../pages/courses/CoursesPage.jsx"));
 const CourseDetailsPage = lazy(
   () => import("../pages/courses/CourseDetailsPage.jsx"),
 );
@@ -58,7 +57,6 @@ function RouteEffects() {
       "/dashboard": "لوحة التحكم",
       "/roadmap": "خارطة التعلم",
       "/projects": "الأعمال التطبيقية",
-      "/courses": "المقررات والدورات",
       "/profile": "الملف الشخصي",
       "/settings": "الإعدادات",
       "/interests": "الاهتمامات",
@@ -90,7 +88,6 @@ export default function AppRouter() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/projects" element={<PracticalWorkPage />} />
-              <Route path="/courses" element={<CoursesPage />} />
               <Route path="/courses/:id" element={<CourseDetailsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/settings" element={<SettingsPage />} />

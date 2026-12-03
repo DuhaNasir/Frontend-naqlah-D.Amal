@@ -39,6 +39,6 @@ Use the 4, 8, 12, 16, 24, 32, 48px spacing family and corresponding Tailwind uti
 
 ## Layout and accessibility
 
-Public pages have no sidebar. The landing header links to sections. The app has a collapsible RTL sidebar, primary links for Dashboard, Roadmap, Practical Work, and Courses, and bottom Profile/Settings utilities. The hamburger remains available on laptops; page clicks close the sidebar. On mobile, open navigation has a backdrop. Collapsed navigation is inert and excluded from keyboard navigation.
+Public pages have no sidebar. The landing header links to sections. The app has a collapsible RTL sidebar, primary links for Dashboard, Roadmap, and Practical Work, and bottom Profile/Settings utilities. The hamburger remains available on laptops; page clicks close the sidebar. On mobile, open navigation has a backdrop. Collapsed navigation is inert and excluded from keyboard navigation.
 
 Keep labeled forms, semantic headings, visible focus indicators, keyboard-operable dialogs, text status labels, and clear validation feedback. Respect reduced-motion preferences. English technical content should retain readable direction. Course completion is not a proficiency claim.

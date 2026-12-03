@@ -126,6 +126,7 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
       )}
       <Form
         key={editing?.id ?? suggestedDetails.title ?? "add"}
+        className="[&_.ant-form-item]:mb-4"
         layout="vertical"
         onFinish={({ concepts, ...values }) => {
           onSave(keepExistingConcepts(concepts)
@@ -136,12 +137,9 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
           ? {
               title: editing.title,
               type: editing.type,
-              course: editing.course ?? "",
-              description: editing.description ?? "",
               concepts: initialConcepts,
             }
           : {
-              course: "",
               ...suggestedDetails,
               type: suggestedDetails.title ? "مشروع" : undefined,
             }}
@@ -167,26 +165,6 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
           rules={[{ required: true, message: "اختر نوع العمل." }]}
         >
           <Select options={workTypes} />
-        </Form.Item>
-        <Form.Item name="course" label="المقرر المرتبط (اختياري)">
-          <Input placeholder="مثل: تطوير الويب" maxLength={120} />
-        </Form.Item>
-        <Form.Item
-          name="description"
-          label="وصف ما نفذته"
-          rules={[
-            {
-              required: !editing || Boolean(editing.description),
-              whitespace: true,
-              message: "اكتب وصف ما نفذته.",
-            },
-          ]}
-        >
-          <Input.TextArea
-            rows={4}
-            maxLength={2000}
-            placeholder="اشرح باختصار ما بنيته وما الذي نفذته بنفسك."
-          />
         </Form.Item>
         <Form.Item
           name="concepts"

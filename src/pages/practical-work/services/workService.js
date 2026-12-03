@@ -18,14 +18,12 @@ export function createWorkId() {
   return `work-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function createWork({ title, type, concepts, course, description }, id = createWorkId()) {
+export function createWork({ title, type, concepts }, id = createWorkId()) {
   const trimmedConcepts = concepts?.trim();
   return {
     id,
     title: title.trim(),
     type,
-    ...(typeof course === "string" && { course: course.trim() }),
-    ...(typeof description === "string" && { description: description.trim() }),
     ...(trimmedConcepts !== undefined && {
       concepts: trimmedConcepts,
       skills: prepareConcepts(trimmedConcepts).filter((skill) => recognizedSkills.has(skill)),

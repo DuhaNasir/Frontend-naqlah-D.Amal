@@ -183,11 +183,6 @@ export default function ProfilePage() {
               status="covered"
               empty="لم تسجل مفاهيم مقررات بعد."
             />
-            <div className="mt24">
-              <Button to="/courses" variant="secondary" small icon="book">
-                إدارة المقررات
-              </Button>
-            </div>
           </section>
           <Notice icon="briefcase">
             هل طبّقت ما تعلمته؟

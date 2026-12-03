@@ -1950,19 +1950,6 @@ small,
 .completed-log:last-child {
   border: 0;
 }
-.course-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: white;
-}
-.course-card p {
-  font-size: 13px;
-  margin-top: 4px;
-}
 .tabs {
   display: flex;
   gap: 24px;

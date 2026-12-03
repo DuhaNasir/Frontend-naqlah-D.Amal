@@ -25,6 +25,8 @@ test("new work stores trimmed concepts and only links recognized, canonical skil
     title: "  تطبيق إدارة المهام  ",
     type: "مشروع",
     concepts: "  react, JavaScript, REACT, REST APIs, Node.js, Unknown Tool  ",
+    course: "مقرر سابق",
+    description: "حقل سابق",
   });
   assert.equal(work.title, "تطبيق إدارة المهام");
   assert.equal(work.concepts, "react, JavaScript, REACT, REST APIs, Node.js, Unknown Tool");

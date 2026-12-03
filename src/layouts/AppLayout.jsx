@@ -17,7 +17,6 @@ const primaryLinks = [
   ["grid", "لوحة التحكم", "/dashboard"],
   ["route", "خارطة التعلم", "/roadmap"],
   ["briefcase", "الأعمال التطبيقية", "/projects"],
-  ["book", "المقررات والدورات", "/courses"],
 ];
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100);
@@ -30,7 +29,6 @@ export default function AppLayout() {
       "/dashboard": "لوحة التحكم",
       "/roadmap": "خارطة التعلم",
       "/projects": "الأعمال التطبيقية",
-      "/courses": "المقررات والدورات",
       "/profile": "الملف الشخصي",
       "/settings": "الإعدادات",
       "/interests": "الاهتمامات",
