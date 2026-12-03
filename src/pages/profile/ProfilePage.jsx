@@ -5,7 +5,6 @@ import { useProfileAvatar } from "../../shared/context/ProfileAvatarContext.jsx"
 import PageHeader from "../../shared/components/PageHeader.jsx";
 import Button from "../../shared/components/Button.jsx";
 import Badge from "../../shared/components/Badge.jsx";
-import Notice from "../../shared/components/Notice.jsx";
 import SkillExtractionPanel from "../../shared/components/skills/SkillExtractionPanel.jsx";
 import { getCareer } from "../careers/services/careerCatalog.js";
 import { mergeCandidates } from "../auth/services/demoExtraction.js";
@@ -49,7 +48,7 @@ export default function ProfilePage() {
           </Button>
         }
       />
-      <div className="profile-grid">
+      <div className="profile-grid items-start">
         <div className="stack">
           <section className="card">
             <div className="profile-head">
@@ -116,10 +115,38 @@ export default function ProfilePage() {
               </Button>
             </Form>
             <div className="divider" />
-            <p className="small">البريد الإلكتروني</p>
-            <p className="ltr mt8 text-right text-sm break-all">
-              {state.email}
-            </p>
+            <Form
+              layout="vertical"
+              initialValues={{ email: state.email }}
+              onFinish={({ email }) => {
+                try {
+                  patch({ email: email.trim() }, { persist: true });
+                } catch {
+                  message.error("تعذّر حفظ البريد الإلكتروني في هذا المتصفح. حاول مرة أخرى.");
+                  return;
+                }
+                message.success("حُفظ البريد الإلكتروني محليًا في هذا المتصفح.");
+              }}
+              requiredMark={false}
+            >
+              <Form.Item
+                name="email"
+                label="البريد الإلكتروني"
+                rules={[
+                  {
+                    required: true,
+                    type: "email",
+                    transform: (value) => value?.trim(),
+                    message: "أدخل بريدًا إلكترونيًا صحيحًا.",
+                  },
+                ]}
+              >
+                <Input dir="ltr" inputMode="email" autoComplete="email" />
+              </Form.Item>
+              <Button htmlType="submit" small variant="secondary" icon="check">
+                حفظ البريد الإلكتروني
+              </Button>
+            </Form>
             <div className="divider" />
             <h3>السيرة الذاتية</h3>
             <p className="small mt8" dir="auto">
@@ -143,7 +170,7 @@ export default function ProfilePage() {
             </p>
             <div className="mt16">
               <Button to="/careers" small variant="secondary">
-                استكشاف المسارات
+                تغيير المسار
               </Button>
             </div>
           </section>
@@ -170,28 +197,6 @@ export default function ProfilePage() {
               </Button>
             </div>
           </section>
-          <section className="card">
-            <div className="section-heading">
-              <h3>مهارات غطتها المقررات</h3>
-              <Badge>{state.covered.length}</Badge>
-            </div>
-            <p className="small mb24">
-              سجل للتعلم، منفصل عن المهارات المؤكدة ولا يؤثر على تطابقها.
-            </p>
-            <SkillExtractionPanel
-              skills={state.covered}
-              status="covered"
-              empty="لم تسجل مفاهيم مقررات بعد."
-            />
-          </section>
-          <Notice icon="briefcase">
-            هل طبّقت ما تعلمته؟
-            <div className="mt16">
-              <Button to="/projects" variant="secondary" small icon="plus">
-                سجّل مشروعًا أو لابًا أو واجبًا عمليًا
-              </Button>
-            </div>
-          </Notice>
         </div>
       </div>
     </>
