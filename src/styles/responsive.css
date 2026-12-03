@@ -1,0 +1,221 @@
+/* Match Tailwind's sm, md, lg, xl and 2xl viewport boundaries. */
+:root {
+  --page-gutter: 16px;
+  --header-height: 56px;
+  --page-title-size: 22px;
+  --section-title-size: 16px;
+  --section-space: 12px;
+  --card-padding: 14px;
+  --control-height: 44px;
+  --copy-size: 14px;
+  --secondary-size: 13px;
+  --sidebar-width: 228px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-gutter: 24px;
+    --header-height: 64px;
+    --page-title-size: 24px;
+    --section-title-size: 18px;
+    --section-space: 16px;
+    --card-padding: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 72px;
+    --page-title-size: 28px;
+    --section-space: 24px;
+    --card-padding: 24px;
+    --copy-size: 16px;
+    --secondary-size: 14px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root { --page-gutter: 32px; }
+}
+
+@media (min-width: 1536px) {
+  :root { --page-gutter: 40px; }
+}
+
+.app-shell .workspace {
+  margin-inline-start: var(--sidebar-width);
+  margin-inline-end: 0;
+  min-width: 0;
+}
+
+.app-shell .sidebar {
+  inset-inline: 0 auto;
+  width: var(--sidebar-width);
+  overflow-y: auto;
+}
+
+.app-shell .app-content {
+  min-width: 0;
+  padding: var(--section-space) var(--page-gutter) clamp(28px, 5vw, 64px);
+}
+
+.app-shell .app-topbar {
+  height: auto;
+  min-height: var(--header-height);
+  padding: 6px var(--page-gutter);
+  gap: 12px;
+}
+
+.app-topbar > .row { min-width: 0; }
+
+.app-topbar .user-mini {
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  gap: 12px;
+  justify-content: center;
+}
+
+.app-topbar .crumb {
+  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.app-topbar .user-name {
+  display: block;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.app-topbar .user-mini .ant-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+
+.app-shell .app-sidebar-backdrop,
+.app-shell .sidebar-toggle {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .app-shell .workspace { margin-inline: 0; }
+
+  .app-shell .sidebar {
+    position: fixed;
+    width: min(260px, calc(100% - 48px));
+    padding: 16px 12px;
+    transform: translateX(100%);
+    transition: transform 0.2s;
+    overscroll-behavior: contain;
+  }
+
+  .app-shell .sidebar.open { transform: translateX(0); }
+
+  .app-shell .drawer-close {
+    align-self: flex-end;
+    margin-bottom: 8px;
+  }
+
+  .app-shell .app-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0f172a44;
+    z-index: 24;
+  }
+
+  .app-shell .sidebar-toggle {
+    display: inline-flex;
+    color: var(--ink);
+  }
+
+  .app-shell .sidebar-toggle,
+  .app-shell .drawer-close,
+  .app-shell .side-profile :is(a, button) {
+    width: var(--control-height);
+    height: var(--control-height);
+  }
+
+  .app-shell .side-nav a { min-height: var(--control-height); }
+
+  .app-topbar .user-mini .ant-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-shell .app-topbar :is(.crumb, .user-name, .prototype-pill) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sidebar { transition: none; }
+}
+
+/* Limit the component sizing rules to the assigned interfaces. */
+:where(.auth-page, .onboard-entry, .profile-page, .practical-work-page) .btn:not(.sm),
+:where(.profile-skills-modal, .practical-work-modal) .btn {
+  min-height: var(--control-height);
+  font-size: 14px;
+}
+
+@media (width < 768px) {
+  :where(.auth-page, .onboard-entry, .landing-page) .btn {
+    min-height: var(--control-height);
+  }
+}
+
+.auth-page .auth-form h1,
+.onboard-entry .onboard-heading h1,
+.profile-page .page-heading h1,
+.practical-work-page .page-heading h1 {
+  font-size: var(--page-title-size);
+}
+
+.auth-page .auth-form > p.small,
+.onboard-entry .onboard-heading p,
+.profile-page .page-heading p,
+.practical-work-page .page-heading p {
+  font-size: var(--copy-size);
+}
+
+.onboard-entry .card h2,
+.profile-main-card .profile-section h3,
+.practical-work-page .section-heading h3 {
+  font-size: var(--section-title-size);
+}
+
+.auth-page .auth-form .ant-form-item-control-input-content > input,
+.auth-page .auth-form .ant-input-affix-wrapper,
+.auth-page .auth-form .ant-select,
+.onboard-entry .add-skill input,
+.profile-personal-fields .ant-input,
+.profile-personal-fields .ant-select {
+  min-height: var(--control-height);
+}
+
+@media (768px <= width < 1024px) {
+  .landing-page .landing-wrap { padding-inline: var(--page-gutter); }
+
+  .landing-page .landing-hero h1 {
+    font-size: clamp(32px, 4.2vw, 42px);
+    line-height: 1.45;
+  }
+
+  .landing-page .landing-section { padding-block: 36px; }
+
+  .auth-page {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    min-height: 0;
+    margin: var(--section-space) auto;
+  }
+
+  .auth-page .auth-art { display: none; }
+
+  .auth-page .auth-form,
+  .onboard-entry .card { padding: var(--card-padding); }
+}

@@ -9,6 +9,7 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "./styles/design-tokens.css";
 import "./styles/globals.css";
+import "./styles/responsive.css";
 import App from "./app/App.jsx";
 
 createRoot(document.getElementById("root")).render(

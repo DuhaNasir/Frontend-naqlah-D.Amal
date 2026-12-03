@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar, Tooltip } from "antd";
 import {
   Link,
@@ -18,8 +18,33 @@ const primaryLinks = [
   ["route", "خارطة التعلم", "/roadmap"],
   ["briefcase", "الأعمال التطبيقية", "/projects"],
 ];
+const desktopQuery = "(min-width: 1024px)";
+
 export default function AppLayout() {
-  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100);
+  const [desktop, setDesktop] = useState(() => window.matchMedia(desktopQuery).matches);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const toggle = useRef(null);
+  const close = useRef(null);
+  const isDrawer = !desktop && drawerOpen;
+
+  useEffect(() => {
+    const media = window.matchMedia(desktopQuery);
+    const change = (event) => {
+      setDesktop(event.matches);
+      setDrawerOpen(false);
+    };
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (isDrawer) close.current?.focus();
+  }, [isDrawer]);
+
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    requestAnimationFrame(() => toggle.current?.focus());
+  };
   const { state, patch } = useNaqlah();
   const { name, avatar } = useProfileAvatar();
   const navigate = useNavigate();
@@ -35,19 +60,34 @@ export default function AppLayout() {
     }[pathname] || "تفاصيل الدورة";
   const letter = name?.trim()[0] || "ن";
   return (
-    <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
-      {!collapsed && (
+    <div className="app-shell">
+      {isDrawer && (
         <button
           className="sidebar-backdrop app-sidebar-backdrop"
-          onClick={() => setCollapsed(true)}
+          onClick={closeDrawer}
           aria-label="إغلاق قائمة التنقل"
         />
       )}
       <aside
-        className={`sidebar ${!collapsed ? "open" : ""}`}
-        aria-hidden={collapsed}
-        inert={collapsed ? true : undefined}
+        id="app-sidebar"
+        className={`sidebar${isDrawer ? " open" : ""}`}
+        role={isDrawer ? "dialog" : undefined}
+        aria-modal={isDrawer || undefined}
+        aria-label="قائمة التنقل"
+        inert={!desktop && !isDrawer}
+        onKeyDown={(event) => {
+          if (isDrawer && event.key === "Escape") closeDrawer();
+        }}
+        onClick={(event) => {
+          if (isDrawer && event.target.closest("a")) closeDrawer();
+        }}
       >
+        {isDrawer && (
+          <button ref={close} type="button" className="icon-btn drawer-close"
+            aria-label="إغلاق قائمة التنقل" onClick={closeDrawer}>
+            <Icon name="close" size={18} />
+          </button>
+        )}
         <Brand />
         <div className="sidebar-label">مساحتك في نَقلة</div>
         <nav className="side-nav" aria-label="التنقل الرئيسي">
@@ -55,9 +95,6 @@ export default function AppLayout() {
             <NavLink
               key={to}
               to={to}
-              onClick={() => {
-                if (window.innerWidth < 820) setCollapsed(true);
-              }}
             >
               <Icon name={icon} />
               {label}
@@ -97,14 +134,17 @@ export default function AppLayout() {
           <div className="sidebar-caption">نَقلة · خطوتك التالية</div>
         </div>
       </aside>
-      <div className="workspace">
+      <div className="workspace" inert={isDrawer}>
         <header className="app-topbar">
           <div className="row">
             <button
               className="icon-btn sidebar-toggle"
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? "فتح قائمة التنقل" : "طي قائمة التنقل"}
-              aria-expanded={!collapsed}
+              type="button"
+              ref={toggle}
+              onClick={() => setDrawerOpen(true)}
+              aria-label="فتح قائمة التنقل"
+              aria-expanded={isDrawer}
+              aria-controls="app-sidebar"
             >
               <Icon name="menu" />
             </button>
@@ -118,30 +158,22 @@ export default function AppLayout() {
             <span className="prototype-pill">
               <Icon name="lock" size={12} /> نموذج خاص · بيانات توضيحية
             </span>
-            {collapsed && (
-              <Link
-                to="/profile"
-                className="user-mini"
-                aria-label="فتح الملف الشخصي"
+            <Link
+              to="/profile"
+              className="user-mini"
+              aria-label="فتح الملف الشخصي"
+            >
+              <span className="user-name">{name?.split(" ")[0]}</span>
+              <Avatar
+                src={avatar || undefined}
+                style={{ background: "#dbeafe", color: "var(--blue)" }}
               >
-                <span className="user-name">{name?.split(" ")[0]}</span>
-                <Avatar
-                  src={avatar || undefined}
-                  style={{ background: "#dbeafe", color: "var(--blue)" }}
-                >
-                  {letter}
-                </Avatar>
-              </Link>
-            )}
+                {letter}
+              </Avatar>
+            </Link>
           </div>
         </header>
-        <main
-          id="main"
-          className="app-content"
-          onClick={() => {
-            if (!collapsed) setCollapsed(true);
-          }}
-        >
+        <main id="main" className="app-content">
           <Outlet />
           <div className="app-footer">
             <span>نَقلة، من مهاراتك اليوم إلى مسارك غدًا.</span>

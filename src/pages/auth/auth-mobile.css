@@ -19,13 +19,13 @@
   }
 
   .auth-tabs button {
-    min-height: 44px;
+    min-height: var(--control-height);
     padding: 4px 8px;
   }
 
   .auth-page .auth-form h1,
   .onboard-entry .onboard-heading h1 {
-    font-size: 24px;
+    font-size: var(--page-title-size);
     line-height: 1.4;
   }
 
@@ -66,7 +66,7 @@
   .auth-form .ant-input-affix-wrapper,
   .auth-form .ant-select,
   .onboard-entry .add-skill input.ant-input {
-    min-height: 44px;
+    min-height: var(--control-height);
   }
 
   .auth-form .ant-form-item-control-input-content > input,
@@ -85,7 +85,7 @@
 
   .auth-form .btn.full,
   .onboard-entry .card .btn {
-    min-height: 44px;
+    min-height: var(--control-height);
     padding: 8px 12px;
     font-size: 14px;
     line-height: 1.45;
@@ -135,9 +135,6 @@
     padding: 14px;
   }
 
-  .onboard-entry .card h2 {
-    font-size: 18px;
-  }
 
   .onboard-entry .cv-dragger .ant-upload-drag .upload-icon {
     width: 44px;

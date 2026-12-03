@@ -9,7 +9,7 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
   const confirmedKeys = new Set(confirmed.map(skillKey));
 
   return (
-    <section className="card mx-auto w-full max-w-[960px] !p-3 md:!p-5 [&>.empty]:!p-3 md:[&>.empty]:!p-4 [&_.ant-empty]:!my-0 max-md:[&_.ant-empty-image]:mb-2 max-md:[&_.ant-empty-image]:h-10 max-md:[&_.ant-empty-image_svg]:mb-0 max-md:[&_.ant-empty-description_h3]:text-base max-md:[&_.ant-empty-description_h3]:leading-snug max-md:[&_.ant-empty-description_p]:mt-1">
+    <section className="card !p-3 md:!p-5 [&>.empty]:!p-3 md:[&>.empty]:!p-4 [&_.ant-empty]:!my-0 max-md:[&_.ant-empty-image]:mb-2 max-md:[&_.ant-empty-image]:h-10 max-md:[&_.ant-empty-image_svg]:mb-0 max-md:[&_.ant-empty-description_h3]:text-base max-md:[&_.ant-empty-description_h3]:leading-snug max-md:[&_.ant-empty-description_p]:mt-1">
       <div className="section-heading !mb-3 flex-wrap gap-2 md:gap-3">
         <h3>أعمالك المسجلة</h3>
         <Button

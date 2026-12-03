@@ -1,0 +1,24 @@
+.practical-work-page {
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.practical-work-page > .page-heading {
+  display: block;
+  max-width: 40rem;
+  margin-inline: auto;
+  margin-block-end: var(--section-space);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (width < 768px) {
+  .practical-work-page > .page-heading h1 {
+    font-size: var(--page-title-size);
+    line-height: 1.375;
+  }
+
+  .practical-work-page > .page-heading p {
+    line-height: 1.5;
+  }
+}
