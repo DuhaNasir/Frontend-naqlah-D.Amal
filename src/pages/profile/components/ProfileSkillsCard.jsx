@@ -58,7 +58,7 @@ export default function ProfileSkillsCard() {
 
   return (
     <section className="profile-section profile-confirmed-skills" aria-labelledby="profile-skills-title">
-      <div className="profile-section-row">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 id="profile-skills-title">المهارات المؤكدة</h3>
           <Badge color="teal" icon="check">
@@ -79,9 +79,9 @@ export default function ProfileSkillsCard() {
       </p>
       {state.confirmed.length
         ? (
-            <ul className="chips profile-skill-tags">
+            <ul className="chips profile-skill-tags !gap-2">
               {state.confirmed.map((name) => (
-                <li key={skillKey(name)}>
+                <li key={skillKey(name)} className="min-w-0 max-w-full">
                   <SkillItem name={name} showStatusLabel={false} />
                 </li>
               ))}

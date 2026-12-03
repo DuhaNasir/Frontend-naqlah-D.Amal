@@ -19,11 +19,14 @@ export default function PracticalWorkPage() {
   } = usePracticalWork();
 
   return (
-    <div className="practical-work-page">
-      <PageHeader
-        title="حوّل ما تعلمته إلى دليل عملي."
-        subtitle="وثّق أعمالك التطبيقية، مثل اللابات والواجبات والمشاريع، وأضف المفاهيم والتقنيات التي استخدمتها في كل عمل."
-      />
+    <div className="practical-work-page mx-auto max-w-[920px] pt-3 md:pt-4">
+      <div className="mx-auto max-w-[40rem] text-balance">
+        <PageHeader
+          align="center"
+          title="حوّل ما تعلمته إلى دليل عملي."
+          subtitle="وثّق أعمالك التطبيقية، مثل اللابات والواجبات والمشاريع، وأضف المفاهيم والتقنيات التي استخدمتها في كل عمل."
+        />
+      </div>
       <RegisteredWorks
         works={works}
         confirmed={confirmed}

@@ -93,10 +93,10 @@ export default function ProfilePersonalCard({ children }) {
   const activeAvatar = editing ? avatar : state.avatar;
 
   return (
-    <section className="card profile-main-card min-w-0" aria-label="الملف الشخصي">
+    <section className="card profile-main-card min-w-0 !p-4 md:!p-6 lg:!p-8" aria-label="الملف الشخصي">
       <section className="profile-personal" aria-label="المعلومات الشخصية">
-        <div className="profile-personal-header">
-          <div className="profile-avatar-editor">
+        <div className="relative mb-6 flex justify-center md:mb-7 lg:mb-8 [&>button]:absolute [&>button]:end-0 [&>button]:top-0">
+          <div className="relative size-[var(--profile-avatar-size)] shrink-0">
             <Avatar
               src={activeAvatar || undefined}
               shape="square"
@@ -150,7 +150,7 @@ export default function ProfilePersonalCard({ children }) {
           form={form}
           name={personalFormId}
           layout="vertical"
-          className="profile-personal-fields"
+          className="profile-personal-fields mx-auto grid max-w-[34rem] grid-cols-1 gap-4 md:gap-[18px] lg:gap-5"
           initialValues={personalValues}
           onFinish={save}
           scrollToFirstError={{ focus: true }}
@@ -190,7 +190,7 @@ export default function ProfilePersonalCard({ children }) {
       </section>
       {children}
       {editing && (
-        <div className="profile-personal-actions">
+        <div className="profile-personal-actions flex flex-wrap gap-2">
           <Button htmlType="submit" form={personalFormId} small icon="check" disabled={reading}>
             حفظ
           </Button>

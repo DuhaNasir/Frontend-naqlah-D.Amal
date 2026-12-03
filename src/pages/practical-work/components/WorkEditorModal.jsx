@@ -130,7 +130,7 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
         header: "pe-10",
         title: "max-md:text-lg max-md:leading-snug",
         close: "!size-11",
-        body: "work-editor-body",
+        body: "max-h-[calc(100dvh-112px)] overflow-y-auto overscroll-contain [scrollbar-width:thin]",
       }}
     >
       {!editing && (

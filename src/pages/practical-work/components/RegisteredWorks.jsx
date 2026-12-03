@@ -9,8 +9,8 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
   const confirmedKeys = new Set(confirmed.map(skillKey));
 
   return (
-    <section className="card work-list-card">
-      <div className="section-heading work-list-heading">
+    <section className="card work-list-card !p-4 md:!p-6 lg:!p-8">
+      <div className="work-list-heading mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:mb-4">
         <h3>أعمالك المسجلة</h3>
         <Button
           icon="plus"
@@ -22,13 +22,13 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
       </div>
       {works.length ? (
         works.map((work) => (
-          <div className="activity-row work-list-item" key={work.id}>
-            <div className="work-item-content">
-              <span className="float-icon work-item-icon">
+          <div className="activity-row work-list-item !flex-wrap !items-center !gap-x-4 !gap-y-3 !border-[#e5e7eb] !py-3 last:!pb-0 md:!py-4 md:last:!pb-0" key={work.id}>
+            <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-3">
+              <span className="float-icon !size-8 shrink-0 !rounded-control md:!size-9">
                 <Icon name="briefcase" size={18} />
               </span>
-              <div className="work-item-details">
-                <h3 dir="auto">{work.title}</h3>
+              <div className="work-item-details min-w-0 [overflow-wrap:anywhere]">
+                <h3 className="text-[16px]" dir="auto">{work.title}</h3>
                 <p>
                   {work.type}
                   {work.course && ` · ${work.course}`}
@@ -48,7 +48,7 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
                 </div>
               </div>
             </div>
-            <div className="work-item-actions">
+            <div className="ms-auto flex flex-wrap gap-2">
               <Button
                 variant="secondary"
                 icon="edit"

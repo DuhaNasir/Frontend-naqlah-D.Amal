@@ -156,8 +156,7 @@
 }
 
 /* Limit the component sizing rules to the assigned interfaces. */
-:where(.auth-page, .onboard-entry, .profile-page, .practical-work-page) .btn:not(.sm),
-:where(.profile-skills-modal, .practical-work-modal) .btn {
+:where(.auth-page, .onboard-entry) .btn:not(.sm) {
   min-height: var(--control-height);
   font-size: 14px;
 }
@@ -169,31 +168,23 @@
 }
 
 .auth-page .auth-form h1,
-.onboard-entry .onboard-heading h1,
-.profile-page .page-heading h1,
-.practical-work-page .page-heading h1 {
+.onboard-entry .onboard-heading h1 {
   font-size: var(--page-title-size);
 }
 
 .auth-page .auth-form > p.small,
-.onboard-entry .onboard-heading p,
-.profile-page .page-heading p,
-.practical-work-page .page-heading p {
+.onboard-entry .onboard-heading p {
   font-size: var(--copy-size);
 }
 
-.onboard-entry .card h2,
-.profile-main-card .profile-section h3,
-.practical-work-page .section-heading h3 {
+.onboard-entry .card h2 {
   font-size: var(--section-title-size);
 }
 
 .auth-page .auth-form .ant-form-item-control-input-content > input,
 .auth-page .auth-form .ant-input-affix-wrapper,
 .auth-page .auth-form .ant-select,
-.onboard-entry .add-skill input,
-.profile-personal-fields .ant-input,
-.profile-personal-fields .ant-select {
+.onboard-entry .add-skill input {
   min-height: var(--control-height);
 }
 

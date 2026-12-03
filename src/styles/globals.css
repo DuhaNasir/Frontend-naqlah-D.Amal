@@ -3841,27 +3841,6 @@ small,
 
 }
 
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  /* Ant Design needs an animation end event to settle the dialog and mask. */
-  .practical-work-modal :is(
-    .ant-zoom-appear-active,
-    .ant-zoom-enter-active,
-    .ant-zoom-leave-active,
-    .ant-fade-appear-active,
-    .ant-fade-enter-active,
-    .ant-fade-leave-active
-  ) {
-    animation: practical-work-modal-ready 1ms !important;
-  }
-
-  @keyframes practical-work-modal-ready {
-    from, to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
 .public-header:not(.landing-header):not(:has(.public-action)) {
   justify-content: space-between;
 }

@@ -16,14 +16,15 @@ export default function ProfilePage() {
   const close = () => setModal(null);
 
   return (
-    <div className="profile-page">
+    <div className="profile-page mx-auto max-w-[720px] pt-3 md:pt-4">
       <PageHeader
+        align="center"
         title="ملفك، كما تعرفه أنت."
         subtitle="راجع مهاراتك ومصادرها، وحدّثها مع كل تجربة جديدة."
       />
       <ProfilePersonalCard>
-        <section className="profile-section profile-section-row" aria-labelledby="profile-career-title">
-          <div className="profile-section-copy">
+        <section className="profile-section flex flex-wrap items-center justify-between gap-x-3 gap-y-2" aria-labelledby="profile-career-title">
+          <div className="profile-section-copy min-w-0 flex-[1_1_8rem] [overflow-wrap:anywhere]">
             <h3 id="profile-career-title">مسارك الحالي</h3>
             <p className="small">{getCareer(path)?.name || "لم تختر مسارًا بعد"}</p>
           </div>
@@ -31,8 +32,8 @@ export default function ProfilePage() {
             تغيير المسار
           </Button>
         </section>
-        <section className="profile-section profile-section-row" aria-labelledby="profile-cv-title">
-          <div className="profile-section-copy">
+        <section className="profile-section flex flex-wrap items-center justify-between gap-x-3 gap-y-2" aria-labelledby="profile-cv-title">
+          <div className="profile-section-copy min-w-0 flex-[1_1_8rem] [overflow-wrap:anywhere]">
             <h3 id="profile-cv-title">السيرة الذاتية</h3>
             <p className="small">
               <bdi>{cv || "لم تُضف سيرة ذاتية بعد"}</bdi>
