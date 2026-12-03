@@ -4,6 +4,7 @@ import Badge from "../../../shared/components/Badge.jsx";
 import Button from "../../../shared/components/Button.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 import SkillExtractionPanel from "../../../shared/components/skills/SkillExtractionPanel.jsx";
+import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { canonicalSkill, manualSkillSource, skillKey } from "../../auth/services/demoExtraction.js";
 import { createProfileSkillDraft, getProfileSkillChanges } from "../services/profileSkillDraft.js";
@@ -55,16 +56,16 @@ export default function ProfileSkillsCard() {
   };
 
   return (
-    <section className="card profile-confirmed-skills min-w-0">
-      <div className="section-heading gap-2">
-        <h2>المهارات المؤكدة</h2>
+    <section className="profile-section profile-confirmed-skills" aria-labelledby="profile-skills-title">
+      <div className="profile-section-row">
+        <h3 id="profile-skills-title">المهارات المؤكدة</h3>
         <div className="flex shrink-0 items-center gap-2">
           <Badge color="teal" icon="check">
             {state.confirmed.length}
           </Badge>
           <button
             type="button"
-            className="icon-btn shrink-0 max-md:!size-11"
+            className="icon-btn profile-edit-control"
             aria-label="تعديل المهارات المؤكدة"
             onClick={open}
           >
@@ -72,14 +73,20 @@ export default function ProfileSkillsCard() {
           </button>
         </div>
       </div>
-      <p className="small mb24">
+      <p className="small profile-skill-description">
         راجعتها وأكدتها بنفسك؛ تدخل في حساب التطابق والفجوة.
       </p>
-      <SkillExtractionPanel
-        skills={state.confirmed}
-        status="confirmed"
-        empty="لا توجد مهارات مؤكدة حتى الآن."
-      />
+      {state.confirmed.length
+        ? (
+            <ul className="chips profile-skill-tags">
+              {state.confirmed.map((name) => (
+                <li key={skillKey(name)}>
+                  <SkillItem name={name} showStatusLabel={false} />
+                </li>
+              ))}
+            </ul>
+          )
+        : <p className="small">لا توجد مهارات مؤكدة حتى الآن.</p>}
       <Modal
         title="تعديل المهارات المؤكدة"
         open={editing}
