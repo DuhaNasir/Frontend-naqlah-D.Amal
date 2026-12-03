@@ -1,4 +1,4 @@
-import { Alert, App, Form, Input, Select } from "antd";
+import { Form, Input, Select } from "antd";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../shared/components/Button.jsx";
 import Badge from "../../shared/components/Badge.jsx";
@@ -14,7 +14,6 @@ export default function AuthPage() {
   const signup = params.get("mode") !== "login";
   const [form] = Form.useForm();
   const { state, patch, setState, resetDemo } = useNaqlah();
-  const { message } = App.useApp();
   const navigate = useNavigate();
   const submit = (values) => {
     if (signup) {
@@ -70,12 +69,6 @@ export default function AuthPage() {
             ? "أنشئ حسابك، ثم لنكتشف ما يمكنك البناء عليه."
             : "أكمل من حيث توقفت، وتابع خطواتك القادمة."}
         </p>
-        <Alert
-          className="mt16"
-          type="info"
-          title="الوضع التجريبي. استخدم بيانات اختبار وهمية فقط."
-          showIcon
-        />
         <Form
           form={form}
           layout="vertical"
@@ -143,7 +136,6 @@ export default function AuthPage() {
             rules={[
               { required: true, min: 8, message: "استخدم 8 أحرف على الأقل." },
             ]}
-            extra="لا تُحفظ كلمة المرور في النموذج."
           >
             <Input.Password
               placeholder="8 أحرف على الأقل"
@@ -153,35 +145,10 @@ export default function AuthPage() {
           <Button htmlType="submit" className="full">
             {signup ? "إنشاء الحساب والمتابعة" : "الدخول إلى لوحة التحكم"}
           </Button>
-          <p className="auth-note">
-            {signup
-              ? "الخطوة التالية: رفع سيرتك ومراجعة مهاراتك."
-              : "تُحفظ خطوات التجربة في هذا المتصفح."}
-          </p>
+          {signup && (
+            <p className="auth-note">الخطوة التالية: رفع سيرتك ومراجعة مهاراتك.</p>
+          )}
         </Form>
-        <div className="divider auth-demo-divider" />
-        <Button
-          variant="ghost"
-          className="full"
-          small
-          icon="spark"
-          onClick={() => {
-            if (signup) {
-              form.setFieldsValue({
-                name: "ضحى",
-                email: "duha@example.com",
-                major: "علوم الحاسب",
-                password: "NaqlahDemo26",
-              });
-              message.info("بيانات تجريبية جاهزة. اضغط إنشاء الحساب للمتابعة.");
-            } else {
-              resetDemo("returning");
-              navigate("/dashboard");
-            }
-          }}
-        >
-          {signup ? "تعبئة بيانات للتجربة" : "تجربة حساب طالب عائد"}
-        </Button>
       </section>
       <aside className="auth-art">
         <div className="art-top">
