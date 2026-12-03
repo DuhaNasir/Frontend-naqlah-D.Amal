@@ -1,14 +1,18 @@
 .profile-page {
   --profile-divider: color-mix(in srgb, var(--amber) 21%, white);
   --profile-avatar-size: 76px;
-  --profile-section-gap: 10px;
-  max-width: 760px;
+  --profile-section-gap: 24px;
+  --profile-intro-gap: 32px;
+  --profile-card-padding: 32px;
+  --profile-field-gap: 20px;
+  --profile-description-gap: 8px;
+  max-width: 720px;
   margin-inline: auto;
 }
 
 .profile-page .page-heading {
   display: block;
-  margin-block-end: 18px;
+  margin-block-end: var(--profile-intro-gap);
   text-align: center;
 }
 
@@ -18,12 +22,13 @@
 }
 
 .profile-page .page-heading p {
+  margin-block-start: 8px;
   font-size: var(--copy-size);
   line-height: 1.5;
 }
 
 .profile-main-card {
-  padding: var(--card-padding);
+  padding: var(--profile-card-padding);
 }
 
 .profile-main-card > .profile-section,
@@ -38,7 +43,7 @@
   position: relative;
   display: flex;
   justify-content: center;
-  margin-block-end: 14px;
+  margin-block-end: var(--profile-intro-gap);
 }
 
 .profile-personal-header > .profile-edit-control {
@@ -96,17 +101,24 @@
 
 .profile-main-card .profile-edit-control {
   flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
 }
 
 .profile-main-card .profile-edit-control:hover {
+  background: var(--paper);
   color: var(--blue);
 }
 
 .profile-personal-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  max-width: 34rem;
+  margin-inline: auto;
+  gap: var(--profile-field-gap);
 }
 
 .profile-personal-fields .ant-form-item {
@@ -115,7 +127,7 @@
 }
 
 .profile-personal-fields .ant-form-item-label {
-  padding-block-end: 3px;
+  padding-block-end: 8px;
 }
 
 .profile-personal-fields .ant-input,
@@ -154,7 +166,7 @@
 }
 
 .profile-section-copy p {
-  margin-block-start: 4px;
+  margin-block-start: var(--profile-description-gap);
 }
 
 .profile-main-card .btn.sm {
@@ -168,11 +180,11 @@
 }
 
 .profile-skill-description {
-  margin-block: 4px 10px;
+  margin-block: var(--profile-description-gap) 12px;
 }
 
 .profile-skill-tags {
-  gap: 6px;
+  gap: 8px;
 }
 
 .profile-skill-tags li {
@@ -195,34 +207,40 @@
   min-height: 44px;
 }
 
+.profile-section-row > .btn.secondary {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.profile-section-row > .btn.secondary:hover {
+  background: #eff6ff;
+}
+
+@media (768px <= width < 1024px) {
+  .profile-page {
+    --profile-section-gap: 20px;
+    --profile-intro-gap: 28px;
+    --profile-card-padding: 24px;
+    --profile-field-gap: 18px;
+  }
+}
+
 @media (width < 768px) {
   .profile-page {
     --profile-avatar-size: 60px;
-    --profile-section-gap: 7px;
-  }
-
-  .profile-page .page-heading {
-    margin-block-end: 14px;
-  }
-
-  .profile-personal-header {
-    margin-block-end: 10px;
-  }
-
-  .profile-personal-fields {
-    gap: 8px;
+    --profile-section-gap: 16px;
+    --profile-intro-gap: 24px;
+    --profile-card-padding: 16px;
+    --profile-field-gap: 16px;
+    --profile-description-gap: 6px;
   }
 
   .profile-personal-fields .ant-form-item-label > label {
     font-size: 13px;
   }
 
-  .profile-main-card .btn.sm,
-  .profile-main-card .profile-edit-control {
+  .profile-main-card .btn.sm {
     min-height: 44px;
-  }
-
-  .profile-main-card .profile-edit-control {
-    min-width: 44px;
   }
 }

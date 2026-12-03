@@ -59,20 +59,20 @@ export default function ProfileSkillsCard() {
   return (
     <section className="profile-section profile-confirmed-skills" aria-labelledby="profile-skills-title">
       <div className="profile-section-row">
-        <h3 id="profile-skills-title">المهارات المؤكدة</h3>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 id="profile-skills-title">المهارات المؤكدة</h3>
           <Badge color="teal" icon="check">
             {state.confirmed.length}
           </Badge>
-          <button
-            type="button"
-            className="icon-btn profile-edit-control"
-            aria-label="تعديل المهارات المؤكدة"
-            onClick={open}
-          >
-            <Icon name="edit" size={18} />
-          </button>
         </div>
+        <button
+          type="button"
+          className="icon-btn profile-edit-control"
+          aria-label="تعديل المهارات المؤكدة"
+          onClick={open}
+        >
+          <Icon name="edit" size={18} />
+        </button>
       </div>
       <p className="small profile-skill-description">
         راجعتها وأكدتها بنفسك؛ تدخل في حساب التطابق والفجوة.
