@@ -1,13 +1,19 @@
+import { useState } from "react";
 import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
 import PageHeader from "../../shared/components/PageHeader.jsx";
 import Button from "../../shared/components/Button.jsx";
 import { getCareer } from "../careers/services/careerCatalog.js";
 import ProfilePersonalCard from "./components/ProfilePersonalCard.jsx";
 import ProfileSkillsCard from "./components/ProfileSkillsCard.jsx";
+import ChangeCareerModal from "./components/ChangeCareerModal.jsx";
+import ChangeCvModal from "./components/ChangeCvModal.jsx";
 import "./profile-page.css";
 
 export default function ProfilePage() {
   const { state: { cv, path } } = useNaqlah();
+
+  const [modal, setModal] = useState(null);
+  const close = () => setModal(null);
 
   return (
     <div className="profile-page">
@@ -21,7 +27,7 @@ export default function ProfilePage() {
             <h3 id="profile-career-title">مسارك الحالي</h3>
             <p className="small">{getCareer(path)?.name || "لم تختر مسارًا بعد"}</p>
           </div>
-          <Button to="/careers" small variant="secondary">
+          <Button onClick={() => setModal("career")} small variant="secondary">
             تغيير المسار
           </Button>
         </section>
@@ -32,12 +38,14 @@ export default function ProfilePage() {
               <bdi>{cv || "لم تُضف سيرة ذاتية بعد"}</bdi>
             </p>
           </div>
-          <Button to="/onboarding/cv" small variant="secondary" icon="upload">
+          <Button onClick={() => setModal("cv")} small variant="secondary" icon="upload">
             {cv ? "تغيير السيرة" : "رفع سيرة ذاتية"}
           </Button>
         </section>
         <ProfileSkillsCard />
       </ProfilePersonalCard>
+      {modal === "career" && <ChangeCareerModal onClose={close} />}
+      {modal === "cv" && <ChangeCvModal onClose={close} />}
     </div>
   );
 }

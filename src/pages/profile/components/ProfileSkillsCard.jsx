@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { App, Form, Input, Modal } from "antd";
+import { App, Form, Modal } from "antd";
 import Badge from "../../../shared/components/Badge.jsx";
 import Button from "../../../shared/components/Button.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
@@ -8,6 +8,7 @@ import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { canonicalSkill, manualSkillSource, skillKey } from "../../auth/services/demoExtraction.js";
 import { createProfileSkillDraft, getProfileSkillChanges } from "../services/profileSkillDraft.js";
+import AddSkillForm from "../../auth/components/AddSkillForm.jsx";
 import "./profile-skills.css";
 
 export default function ProfileSkillsCard() {
@@ -121,38 +122,7 @@ export default function ProfileSkillsCard() {
             empty="لا توجد مهارات مؤكدة حتى الآن."
           />
         </div>
-        <Form form={form} onFinish={addSkill} layout="inline" className="add-skill !mt-3">
-          <Form.Item
-            name="skill"
-            validateFirst
-            className="!m-0 min-w-0 flex-1"
-            rules={[
-              { required: true, whitespace: true, message: "اكتب اسم مهارة." },
-              {
-                pattern: /^(?=.*[A-Za-z])[ -~]+$/,
-                message: "اكتب اسم المهارة بالإنجليزية، مثل JavaScript أو C++.",
-              },
-              {
-                validator: async (_, value) => {
-                  if (value && draft.some((row) => row.selected && skillKey(row.name) === skillKey(value))) {
-                    throw new Error("المهارة موجودة بالفعل.");
-                  }
-                },
-              },
-            ]}
-          >
-            <Input
-              placeholder="أضف مهارة تقنية، مثل Git"
-              aria-label="اسم المهارة"
-              dir="auto"
-              maxLength={60}
-              className="!min-w-0 max-md:!text-base"
-            />
-          </Form.Item>
-          <Button htmlType="submit" variant="secondary" icon="plus" className="max-md:!min-h-11">
-            إضافة
-          </Button>
-        </Form>
+        <AddSkillForm form={form} onAdd={addSkill} selected={draft.filter((row) => row.selected).map(({ name }) => name)} />
       </Modal>
     </section>
   );

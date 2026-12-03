@@ -1,6 +1,7 @@
 import { App, Progress } from "antd";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getCareer } from "./services/careerCatalog.js";
+import { selectCareer } from "./services/careerSelection.js";
 import {
   interestMatch,
   questionnaireReady,
@@ -32,7 +33,7 @@ export default function CareerDetailsPage() {
   const gap = state.logged ? skillGap(career, state.confirmed) : null;
   const interest = state.logged ? interestMatch(career, state) : null;
   const commit = () => {
-    patch({ path: career.id, started: true, onboarding: false });
+    patch(selectCareer(career.id));
     navigate("/roadmap");
     message.success("خطتك جاهزة للتجربة. إنجازك السابق محفوظ.");
   };
