@@ -88,17 +88,6 @@ export function NaqlahProvider({ children }) {
         },
         covered: ["Git"],
       });
-    if (scenario === "courses")
-      Object.assign(next, {
-        covered: ["Python", "SQL"],
-        courses: [
-          {
-            name: "مقدمة في البرمجة وقواعد البيانات",
-            concepts: "Python, SQL",
-            skills: ["Python", "SQL"],
-          },
-        ],
-      });
     setState(next);
   }, []);
   return (

@@ -87,7 +87,6 @@ export default function PublicLayout() {
       <footer className="public-footer">
         <Brand />
         <span>مهارة اليوم، نَقلة الغد.</span>
-        <span></span>
       </footer>
     </>
   );
