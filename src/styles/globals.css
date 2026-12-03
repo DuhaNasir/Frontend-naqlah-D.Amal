@@ -639,7 +639,7 @@ small,
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 .brand-mark {
   display: block;
@@ -2367,7 +2367,7 @@ small,
     padding: 0 16px;
   }
   .brand {
-    gap: 8px;
+    gap: 10px;
   }
   .brand-mark {
     height: 34px;
@@ -2715,6 +2715,8 @@ small,
   scroll-margin-top: 24px;
 }
 .landing-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   position: sticky;
   top: 0;
   z-index: 35;
@@ -2722,6 +2724,9 @@ small,
   backdrop-filter: blur(14px);
   gap: 32px;
   padding-inline: max(4vw, 24px);
+}
+.landing-header > .brand {
+  justify-self: start;
 }
 .landing-nav {
   display: flex;
@@ -2755,6 +2760,7 @@ small,
   display: none;
 }
 .landing-header .public-action {
+  justify-self: end;
   margin-inline-start: 0;
 }
 .landing-header .prototype-pill {
@@ -3306,7 +3312,15 @@ small,
   line-height: 1.9;
 }
 .landing-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   margin-top: 0;
+}
+.landing-footer > .brand {
+  justify-self: start;
+}
+.landing-footer > span {
+  text-align: center;
 }
 @media (max-width: 1100px) {
   .landing-header {
@@ -3316,9 +3330,6 @@ small,
   .landing-nav {
     gap: 18px;
     font-size: 12px;
-  }
-  .landing-header .brand {
-    gap: 9px;
   }
   .landing-hero {
     gap: 40px;
@@ -3376,6 +3387,7 @@ small,
 }
 @media (max-width: 820px) {
   .landing-header {
+    display: flex;
     gap: 18px;
     height: 74px;
   }
@@ -3509,9 +3521,12 @@ small,
     padding-inline: 20px;
   }
   .landing-footer {
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 12px;
+  }
+  .landing-footer > .brand {
+    display: inline-flex;
   }
   .landing-header {
     padding-inline: 16px;
