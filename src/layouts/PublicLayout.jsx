@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useMatch } from "react-router-dom";
 import Brand from "../shared/components/Brand.jsx";
 import Button from "../shared/components/Button.jsx";
 import Icon from "../shared/components/Icon.jsx";
@@ -63,10 +63,11 @@ export default function PublicLayout() {
   const { state } = useNaqlah();
   const { key, pathname, search } = useLocation();
   const home = pathname === "/";
+  const auth = useMatch("/auth");
   const section = new URLSearchParams(search).get("section");
   return (
     <>
-      <header className={`public-header ${home ? "landing-header" : ""}`}>
+      <header className={`public-header${home ? " landing-header" : ""}${auth ? " auth-header" : ""}`}>
         <Brand />
         {home ? (
           <LandingNavigation key={key} section={section} />
@@ -81,11 +82,13 @@ export default function PublicLayout() {
             </Link>
           </nav>
         )}
-        {(!home || state.logged) && (
+        {(state.logged || (!home && !auth)) && (
           <div className="public-action row">
-            <span className="prototype-pill">
-              <Icon name="lock" size={12} /> نموذج خاص
-            </span>
+            {!auth && (
+              <span className="prototype-pill">
+                <Icon name="lock" size={12} /> نموذج خاص
+              </span>
+            )}
             {state.logged ? (
               <Button to="/dashboard" icon="grid">
                 لوحة التحكم

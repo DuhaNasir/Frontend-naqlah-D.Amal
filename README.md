@@ -592,7 +592,7 @@ The prototype demonstrates a student journey that includes:
 
 ### 3. Skill Confirmation
 
-Skills extracted from CVs or practical work remain candidate skills until confirmed by the student.
+Recognized skills from the demo CV review and saved practical work are confirmed automatically. Students can revise these selections in skill review.
 
 Course concepts do not automatically become confirmed skills.
 

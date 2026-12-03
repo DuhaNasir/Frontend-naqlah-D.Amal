@@ -110,24 +110,62 @@
   gap: 8px;
   margin-bottom: 0;
 }
+.skill-review .ant-checkbox-wrapper.skill-review-checkbox {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+}
 .skill-review .source {
   flex: none;
 }
-.cv-dragger .ant-upload-drag {
+.card.cv-upload-card {
+  padding: clamp(16px, 2.4vw, 24px);
+}
+.cv-upload-card .actions {
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.cv-dragger {
+  display: block;
+}
+.cv-dragger .ant-upload.ant-upload-drag {
   border: 1.5px dashed #bfdbfe;
   background: #f8fbff;
   border-radius: 12px;
-  min-height: 265px;
+  height: auto;
 }
-.cv-dragger .upload-icon {
-  margin-inline: auto;
+.cv-dragger .ant-upload-drag .upload-icon {
+  margin: 0 auto 12px;
 }
-.cv-dragger .ant-upload-btn {
-  padding: 32px 16px !important;
+.cv-dragger .ant-upload-drag .ant-upload.ant-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  padding: clamp(16px, 2.75vw, 28px) 12px;
 }
-.cv-dragger .ant-upload-drag:hover {
+.cv-dragger .ant-upload-drag .ant-upload-btn .ant-upload-drag-container {
+  display: block;
+  min-width: 0;
+}
+.cv-dragger .ant-upload.ant-upload-drag:hover {
   border-color: var(--blue);
   background: #eff6ff;
+}
+@media (max-width: 360px) {
+  .public-header:has(+ main .cv-upload-card) {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .public-header:has(+ main .cv-upload-card) .public-nav {
+    gap: 6px;
+  }
+  .onboard:has(.cv-upload-card) .step-line {
+    min-width: 0;
+    margin-inline: 4px;
+  }
 }
 .survey-radios {
   width: 100%;
@@ -723,6 +761,13 @@ small,
   height: 36px;
 }
 /* Account */
+.public-header.auth-header {
+  justify-content: space-between;
+  gap: clamp(8px, 3vw, 32px);
+}
+.auth-header .public-nav {
+  gap: clamp(8px, 2.5vw, 32px);
+}
 .auth-page {
   max-width: 1180px;
   margin: 40px auto;

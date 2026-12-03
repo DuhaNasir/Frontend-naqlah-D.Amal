@@ -16,7 +16,7 @@ import { useProfileAvatar } from "../shared/context/ProfileAvatarContext.jsx";
 const primaryLinks = [
   ["grid", "لوحة التحكم", "/dashboard"],
   ["route", "خارطة التعلم", "/roadmap"],
-  ["briefcase", "المشاريع والأعمال", "/projects"],
+  ["briefcase", "الأعمال التطبيقية", "/projects"],
   ["book", "المقررات والدورات", "/courses"],
 ];
 export default function AppLayout() {

@@ -1,4 +1,4 @@
-import { App, Form, Input, Select } from "antd";
+import { Alert, App, Form, Input, Select } from "antd";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../shared/components/Button.jsx";
 import Badge from "../../shared/components/Badge.jsx";
@@ -36,6 +36,7 @@ export default function AuthPage() {
       <section className="auth-form">
         <div className="auth-tabs" role="tablist" aria-label="نوع الدخول">
           <button
+            type="button"
             role="tab"
             aria-selected={signup}
             className={signup ? "active" : ""}
@@ -47,6 +48,7 @@ export default function AuthPage() {
             إنشاء حساب
           </button>
           <button
+            type="button"
             role="tab"
             aria-selected={!signup}
             className={!signup ? "active" : ""}
@@ -67,6 +69,12 @@ export default function AuthPage() {
             ? "أنشئ حسابك، ثم لنكتشف ما يمكنك البناء عليه."
             : "أكمل من حيث توقفت، وتابع خطواتك القادمة."}
         </p>
+        <Alert
+          className="mt16"
+          type="info"
+          title="الوضع التجريبي. استخدم بيانات اختبار وهمية فقط."
+          showIcon
+        />
         <Form
           form={form}
           layout="vertical"
@@ -106,6 +114,7 @@ export default function AuthPage() {
           >
             <Input
               dir="ltr"
+              inputMode="email"
               placeholder="you@example.com"
               autoComplete="email"
             />
@@ -133,7 +142,7 @@ export default function AuthPage() {
             rules={[
               { required: true, min: 8, message: "استخدم 8 أحرف على الأقل." },
             ]}
-            extra="استخدم بيانات تجريبية. لا تُحفظ كلمة المرور في النموذج."
+            extra="لا تُحفظ كلمة المرور في النموذج."
           >
             <Input.Password
               placeholder="8 أحرف على الأقل"
