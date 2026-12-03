@@ -4,7 +4,6 @@ import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
 import PageHeader from "../../shared/components/PageHeader.jsx";
 import Button from "../../shared/components/Button.jsx";
 import Notice from "../../shared/components/Notice.jsx";
-import Badge from "../../shared/components/Badge.jsx";
 
 export default function SettingsPage() {
   const { resetDemo, patch } = useNaqlah();
@@ -38,9 +37,6 @@ export default function SettingsPage() {
               <p className="small">محليًا في هذا المتصفح، لتعود إلى تقدمك.</p>
             </div>
             <Switch checked disabled aria-label="حفظ حالة التجربة المحلية" />
-          </div>
-          <div className="mt24">
-            <Badge color="blue">نموذج خاص · بيانات توضيحية</Badge>
           </div>
         </section>
         <section className="card">

@@ -155,9 +155,6 @@ export default function AppLayout() {
             </div>
           </div>
           <div className="row">
-            <span className="prototype-pill">
-              <Icon name="lock" size={12} /> نموذج خاص · بيانات توضيحية
-            </span>
             <Link
               to="/profile"
               className="user-mini"
@@ -175,12 +172,6 @@ export default function AppLayout() {
         </header>
         <main id="main" className="app-content">
           <Outlet />
-          <div className="app-footer">
-            <span>نَقلة، من مهاراتك اليوم إلى مسارك غدًا.</span>
-            <span>
-              تعكس المهارات المؤكدة مراجعتك الذاتية، ولا تمثل اختبار إتقان.
-            </span>
-          </div>
         </main>
       </div>
     </div>

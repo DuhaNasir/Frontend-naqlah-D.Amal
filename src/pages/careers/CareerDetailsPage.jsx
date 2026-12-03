@@ -91,7 +91,7 @@ export default function CareerDetailsPage() {
                   <h3 className="mt8">
                     {gap.matched.length} من {career.skills.length} مهارات مطلوبة
                   </h3>
-                  <p className="small mt8">يُحسب من المهارات المؤكدة فقط.</p>
+                  <p className="small mt8">يُحسب من المهارات فقط.</p>
                 </div>
               </div>
               <div className="gap-section">

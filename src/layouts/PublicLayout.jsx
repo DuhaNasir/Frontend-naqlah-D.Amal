@@ -84,11 +84,6 @@ export default function PublicLayout() {
         )}
         {(!state.logged && !home && !auth) && (
           <div className="public-action row">
-            {!auth && (
-              <span className="prototype-pill">
-                <Icon name="lock" size={12} /> نموذج خاص
-              </span>
-            )}
             <Button to="/auth?mode=login" icon={false}>
               تسجيل الدخول
             </Button>

@@ -24,7 +24,7 @@ export default function PracticalWorkPage() {
         <PageHeader
           align="center"
           title="حوّل ما تعلمته إلى دليل عملي."
-          subtitle="وثّق أعمالك التطبيقية، مثل اللابات والواجبات والمشاريع، وأضف المفاهيم والتقنيات التي استخدمتها في كل عمل."
+          subtitle="وثّق مشاريعك وأعمالك التطبيقية، وحدّد المفاهيم والتقنيات التي استخدمتها فيها."
         />
       </div>
       <RegisteredWorks

@@ -38,7 +38,7 @@ export default function RoadmapPage() {
     <>
       <PageHeader
         title="خطوة بخطوة، نحو مسارك."
-        subtitle={`${career.name} · ${state.confirmed.length ? "خطة مخصصة حسب المهارات المؤكدة" : "خطة تأسيسية"}`}
+        subtitle={`${career.name} · ${state.confirmed.length ? "خطة مخصصة حسب المهارات" : "خطة تأسيسية"}`}
         action={
           <Button to="/careers" variant="secondary" icon="edit">
             تغيير المسار

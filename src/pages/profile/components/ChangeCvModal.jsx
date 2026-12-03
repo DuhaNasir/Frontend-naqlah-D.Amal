@@ -78,7 +78,7 @@ export default function ChangeCvModal({ onClose }) {
         items={[{ title: "رفع السيرة الذاتية" }, { title: "مراجعة المهارات" }]} />
       {reviewing ? (
         <>
-          <p className="small mb-3">تبقى المهارات المؤكدة من مصادر أخرى محفوظة.</p>
+          <p className="small mb-3">تبقى المهارات من مصادر أخرى محفوظة.</p>
           <SkillExtractionPanel
             skills={[...extracted, ...manual.map((name) => ({ name, source: manualSkillSource }))]}
             selected={selected}

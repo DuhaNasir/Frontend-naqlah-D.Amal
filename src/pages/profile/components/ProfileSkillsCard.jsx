@@ -60,7 +60,7 @@ export default function ProfileSkillsCard() {
     <section className="profile-section profile-confirmed-skills" aria-labelledby="profile-skills-title">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 id="profile-skills-title">المهارات المؤكدة</h3>
+          <h3 id="profile-skills-title">المهارات</h3>
           <Badge color="teal" icon="check">
             {state.confirmed.length}
           </Badge>
@@ -68,7 +68,7 @@ export default function ProfileSkillsCard() {
         <button
           type="button"
           className="icon-btn profile-edit-control"
-          aria-label="تعديل المهارات المؤكدة"
+          aria-label="تعديل المهارات"
           onClick={open}
         >
           <Icon name="edit" size={18} />
@@ -89,7 +89,7 @@ export default function ProfileSkillsCard() {
           )
         : <p className="small">لا توجد مهارات مؤكدة حتى الآن.</p>}
       <Modal
-        title="تعديل المهارات المؤكدة"
+        title="تعديل المهارات"
         open={editing}
         onCancel={close}
         centered

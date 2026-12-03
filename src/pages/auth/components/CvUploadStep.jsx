@@ -1,11 +1,10 @@
 import CvFilePicker from "./CvFilePicker.jsx";
 import Button from "../../../shared/components/Button.jsx";
-import Icon from "../../../shared/components/Icon.jsx";
 import { useCvUpload } from "../hooks/useCvUpload.js";
 import OnboardingFrame from "./OnboardingFrame.jsx";
 
 export default function CvUploadStep() {
-  const { fileName, backTo, loading, accept, selectDemo, removeFile, review, skip, cancelReview } =
+  const { fileName, backTo, loading, accept, removeFile, review, skip, cancelReview } =
     useCvUpload();
 
   return (
@@ -21,14 +20,6 @@ export default function CvUploadStep() {
           </div>
           <CvFilePicker fileName={fileName} accept={accept} removeFile={removeFile} />
           <div className="spread mt-3 wrap">
-            <button
-              type="button"
-              className="text-link min-h-11 md:min-h-0"
-              onClick={selectDemo}
-            >
-              <Icon name="file" size={15} />
-              استخدام سيرة تجريبية
-            </button>
             <button
               className="text-link min-h-11 md:min-h-0"
               onClick={skip}

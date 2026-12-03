@@ -1573,14 +1573,6 @@ small,
 .quick-link:hover {
   border-color: #93c5fd;
 }
-.app-footer {
-  font-size: 11px;
-  color: #94a3b8;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 36px;
-  gap: 16px;
-}
 /* Careers and details */
 .public-container {
   max-width: 1170px;
@@ -2214,9 +2206,6 @@ small,
   .public-nav {
     gap: 20px;
   }
-  .public-action .prototype-pill {
-    display: none;
-  }
   .public-footer {
     margin-top: 24px;
   }
@@ -2280,9 +2269,6 @@ small,
   .step-line {
     margin: 0 9px;
     min-width: 10px;
-  }
-  .app-footer {
-    padding-bottom: 20px;
   }
   .detail-heading {
     padding: 24px;
@@ -2452,9 +2438,6 @@ small,
   .page-heading .btn {
     align-self: flex-start;
   }
-  .app-topbar .prototype-pill {
-    display: none;
-  }
   .dashboard-metrics {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
@@ -2574,10 +2557,6 @@ small,
   }
   .modal-header {
     gap: 12px;
-  }
-  .app-footer {
-    flex-direction: column;
-    gap: 4px;
   }
   .toast {
     bottom: 70px;
@@ -2712,9 +2691,6 @@ small,
 .landing-header .public-action {
   justify-self: end;
   margin-inline-start: 0;
-}
-.landing-header .prototype-pill {
-  display: none;
 }
 .landing-page {
   background: white;

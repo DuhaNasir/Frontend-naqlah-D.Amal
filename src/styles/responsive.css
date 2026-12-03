@@ -148,7 +148,7 @@
     height: 32px;
   }
 
-  .app-shell .app-topbar :is(.crumb, .user-name, .prototype-pill) { display: none; }
+  .app-shell .app-topbar :is(.crumb, .user-name) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
