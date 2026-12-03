@@ -11,7 +11,6 @@ import PublicLayout from "../layouts/PublicLayout.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import LoadingState from "../shared/components/LoadingState.jsx";
 import ErrorState from "../shared/components/ErrorState.jsx";
-import PrototypeTools from "../shared/components/PrototypeTools.jsx";
 import { useNaqlah } from "../shared/context/NaqlahContext.jsx";
 
 const HomePage = lazy(() => import("../pages/home/HomePage.jsx"));
@@ -33,7 +32,6 @@ const RoadmapPage = lazy(() => import("../pages/roadmap/RoadmapPage.jsx"));
 const PracticalWorkPage = lazy(
   () => import("../pages/practical-work/PracticalWorkPage.jsx"),
 );
-const CoursesPage = lazy(() => import("../pages/courses/CoursesPage.jsx"));
 const CourseDetailsPage = lazy(
   () => import("../pages/courses/CourseDetailsPage.jsx"),
 );
@@ -59,14 +57,12 @@ function RouteEffects() {
       "/dashboard": "لوحة التحكم",
       "/roadmap": "خارطة التعلم",
       "/projects": "الأعمال التطبيقية",
-      "/courses": "المقررات والدورات",
       "/profile": "الملف الشخصي",
       "/settings": "الإعدادات",
       "/interests": "الاهتمامات",
     };
     document.title = `${titles[pathname] || (pathname.startsWith("/courses/") ? "تفاصيل الدورة" : pathname.startsWith("/careers/") ? "تفاصيل المسار" : "التفاصيل")} | نَقلة`;
-    if (!(pathname === "/" && new URLSearchParams(search).has("section")))
-      window.scrollTo(0, 0);
+    if (pathname !== "/") window.scrollTo(0, 0);
   }, [pathname, search]);
   return null;
 }
@@ -92,7 +88,6 @@ export default function AppRouter() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/projects" element={<PracticalWorkPage />} />
-              <Route path="/courses" element={<CoursesPage />} />
               <Route path="/courses/:id" element={<CourseDetailsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/settings" element={<SettingsPage />} />
@@ -104,7 +99,6 @@ export default function AppRouter() {
           </Route>
         </Routes>
       </Suspense>
-      <PrototypeTools />
     </HashRouter>
   );
 }

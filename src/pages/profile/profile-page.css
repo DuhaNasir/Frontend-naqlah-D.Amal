@@ -1,0 +1,156 @@
+.profile-page {
+  --profile-avatar-size: 60px;
+  --profile-description-gap: 6px;
+}
+
+@media (min-width: 768px) {
+  .profile-page {
+    --profile-avatar-size: 76px;
+    --profile-description-gap: 8px;
+  }
+}
+
+.profile-main-card > .profile-section,
+.profile-main-card > .profile-personal-actions {
+  min-width: 0;
+  margin-block-start: 24px;
+  padding-block-start: 24px;
+  border-block-start: 1px solid #e5e7eb;
+}
+
+.profile-avatar-photo.ant-avatar {
+  width: var(--profile-avatar-size);
+  height: var(--profile-avatar-size);
+  border-radius: 16px;
+  background: #dbeafe;
+  color: var(--blue);
+  font-size: 24px;
+}
+
+.profile-avatar-camera {
+  position: absolute;
+  inset-inline-end: -13px;
+  inset-block-end: -10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--blue);
+}
+
+.profile-avatar-camera::before {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: white;
+  box-shadow: var(--shadow);
+  content: "";
+}
+
+.profile-avatar-camera svg {
+  position: relative;
+}
+
+.profile-avatar-camera:hover::before {
+  background: #eff6ff;
+}
+
+.profile-main-card .profile-edit-control {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.profile-main-card .profile-edit-control:hover {
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.profile-personal-fields .ant-form-item {
+  min-width: 0;
+  margin-block-end: 0;
+}
+
+.profile-personal-fields .ant-form-item-label {
+  padding-block-end: 8px;
+}
+
+.profile-personal-fields .ant-input,
+.profile-personal-fields .ant-select {
+  height: 44px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.profile-personal-fields .ant-input {
+  padding-block: 8px;
+  text-align: right;
+}
+
+.profile-personal-fields .ant-input[readonly] {
+  background: var(--paper);
+}
+
+.profile-main-card .profile-section h3 {
+  font-size: var(--section-title-size);
+  line-height: 1.45;
+}
+
+.profile-section-copy p {
+  margin-block-start: var(--profile-description-gap);
+}
+
+.profile-main-card .btn.sm {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.profile-main-card .button-content {
+  gap: 6px;
+}
+
+.profile-skill-description {
+  margin-block: var(--profile-description-gap) 12px;
+}
+
+.profile-skill-tags .skill-chip {
+  gap: 5px;
+  padding: 3px 8px;
+}
+
+.profile-main-card .profile-personal-actions .btn {
+  min-height: 44px;
+}
+
+.profile-section > .btn.secondary {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.profile-section > .btn.secondary:hover {
+  background: #eff6ff;
+}
+
+@media (width < 768px) {
+  .profile-personal-fields .ant-form-item-label > label {
+    font-size: 13px;
+  }
+
+  .profile-main-card .btn.sm {
+    min-height: 44px;
+  }
+}
+
+:where(.profile-page) .btn:not(.sm),
+:where(.profile-skills-modal) .btn {
+  min-height: var(--control-height);
+  font-size: 14px;
+}

@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
-import Icon from "./Icon.jsx";
+
 export default function Brand() {
   return (
     <Link to="/" className="brand" aria-label="نَقلة — الرئيسية">
-      <span className="brand-mark">
-        <Icon name="route" size={25} />
-      </span>
+      <img
+        className="brand-mark"
+        src={`${import.meta.env.BASE_URL}logo.svg`}
+        width={370}
+        height={440}
+        alt=""
+      />
       <span className="brand-name">
         نَقلة<small>NAQLAH</small>
       </span>

@@ -1,0 +1,33 @@
+.profile-confirmed-skills .skill-chip {
+  max-width: 100%;
+}
+
+.profile-confirmed-skills .skill-chip > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-confirmed-skills .skill-chip > :not(:first-child) {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Ant Design listens for animationend before settling the dialog and its mask. */
+  .profile-skills-modal :is(
+    .ant-zoom-appear-active,
+    .ant-zoom-enter-active,
+    .ant-zoom-leave-active,
+    .ant-fade-appear-active,
+    .ant-fade-enter-active,
+    .ant-fade-leave-active
+  ) {
+    animation: profile-skills-modal-ready 1ms !important;
+  }
+
+  @keyframes profile-skills-modal-ready {
+    from, to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

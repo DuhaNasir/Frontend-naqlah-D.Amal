@@ -9,24 +9,101 @@ export const sampleSkills = [
   { name: "SQL", source: "Experience" },
 ];
 
+export const previouslyConfirmedSource = "مؤكدة سابقًا";
+export const manualSkillSource = "أضفتها يدويًا";
+export const skillKey = (name) => name.trim().toLowerCase();
+
 // This prepares illustrative results only. No file content is read or sent to a server.
 export function mergeCandidates(existing, additions) {
-  return [
-    ...new Map(
-      [...existing, ...additions].map((skill) => [
-        skill.name.toLowerCase(),
-        skill,
-      ]),
-    ).values(),
-  ];
+  const candidates = new Map(
+    existing.map((skill) => [skillKey(skill.name), skill]),
+  );
+  for (const skill of additions) {
+    const key = skillKey(skill.name);
+    if (skill.source !== previouslyConfirmedSource || !candidates.has(key)) {
+      candidates.set(key, skill);
+    }
+  }
+  return [...candidates.values()];
 }
 export function canonicalSkill(name) {
-  return (
-    allSkills.find(
-      (skill) => skill.toLowerCase() === name.trim().toLowerCase(),
-    ) || name.trim()
+  const key = skillKey(name);
+  return allSkills.find((skill) => skillKey(skill) === key) || name.trim();
+}
+
+export function prepareCvReview(state, results) {
+  const extracted = mergeCandidates(
+    [],
+    results
+      .filter((skill) => typeof skill?.name === "string" && skill.name.trim())
+      .map((skill) => ({
+        ...skill,
+        name: canonicalSkill(skill.name),
+        fromCv: true,
+      })),
+  );
+  const reviewed = new Set(
+    state.cvReview && state.cvReview.file === state.cv ? state.cvReview.skills : [],
+  );
+  const confirmed = new Map(state.confirmed.map((name) => [skillKey(name), name]));
+  const workOnly = Array.isArray(state.workOnlyConfirmed) ? new Set(state.workOnlyConfirmed) : null;
+
+  for (const { name } of extracted) {
+    const key = skillKey(name);
+    if (!reviewed.has(key) || confirmed.has(key)) {
+      confirmed.set(key, name);
+      workOnly?.delete(key);
+    }
+    reviewed.add(key);
+  }
+
+  const names = [...confirmed.values()];
+  const extractedKeys = new Set(extracted.map(({ name }) => skillKey(name)));
+  const workCandidates = (state.candidates ?? []).filter(
+    ({ name, source }) => source === "عمل تطبيقي" && !extractedKeys.has(skillKey(name)),
+  );
+  return {
+    cvReview: { file: state.cv, skills: [...reviewed] },
+    candidates: mergeCandidates(
+      [...extracted, ...workCandidates],
+      names.map((name) => ({ name, source: previouslyConfirmedSource })),
+    ),
+    confirmed: names,
+    review: names,
+    ...(workOnly && { workOnlyConfirmed: [...workOnly] }),
+  };
+}
+
+export function isCvCandidate({ name, source, fromCv }) {
+  return fromCv === true || sampleSkills.some(
+    (skill) => skill.source === source && skillKey(skill.name) === skillKey(name),
   );
 }
+
+export function removeReviewedSkill(state, name) {
+  const key = skillKey(name);
+  const keep = (skill) => skillKey(skill) !== key;
+  const cvReview = state.cvReview;
+  const reviewedKeys = cvReview?.skills ?? [];
+  const fromCurrentCv =
+    state.cv &&
+    (!cvReview || cvReview.file === state.cv) &&
+    state.candidates?.some((skill) => skillKey(skill.name) === key && isCvCandidate(skill));
+  // Keep extraction evidence and the record that these results were reviewed.
+  return {
+    ...(fromCurrentCv && !reviewedKeys.includes(key) && {
+      cvReview: { file: state.cv, skills: [...reviewedKeys, key] },
+    }),
+    confirmed: state.confirmed.filter(keep),
+    review: state.review.filter(keep),
+    ...(Array.isArray(state.workOnlyConfirmed) && {
+      workOnlyConfirmed: state.workOnlyConfirmed.filter(keep),
+    }),
+    manualSkills: state.manualSkills.filter(keep),
+    unconfirmedManualSkills: state.unconfirmedManualSkills.filter(keep),
+  };
+}
+
 export function prepareConcepts(text) {
   const parts = text
     .split(/[,،;\n]/)

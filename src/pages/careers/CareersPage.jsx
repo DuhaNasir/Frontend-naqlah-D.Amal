@@ -116,7 +116,7 @@ export default function CareersPage() {
                   }
                 >
                   {mode === "skills"
-                    ? "الترتيب حسب المهارات المؤكدة"
+                    ? "الترتيب حسب المهارات"
                     : mode === "interest"
                       ? "الترتيب حسب الاهتمامات"
                       : "دون ترتيب تطابق"}

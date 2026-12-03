@@ -1,6 +1,5 @@
-
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom"; //allows us to read the query params from the URL
+import { useLocation } from "react-router-dom";
 import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
 
 import HomeReturnBanner from "./components/HomeReturnBanner.jsx";
@@ -12,40 +11,42 @@ import CareerPathsSection from "./components/CareerPathsSection.jsx";
 import HowItWorksSection from "./components/HowItWorksSection.jsx";
 import FaqSection from "./components/FaqSection.jsx";
 import FinalCtaSection from "./components/FinalCtaSection.jsx";
+import "./home-mobile.css";
 
 // Home page content
 import { benefits, steps, faqs } from "./homeContent.js";
 
 export default function HomePage() {
-  const { state } = useNaqlah();
-  const [search] = useSearchParams();
-  const section = search.get("section");
+  const { state: { logged } } = useNaqlah();
+  const { key, search } = useLocation();
+  const section = new URLSearchParams(search).get("section");
 
   useEffect(() => {
-    if (!section) return;
+    if (!section) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
 
-    const frame = requestAnimationFrame(() =>
-      document
-        .getElementById(section)
-        ?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        }),
-    );
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(section);
+      if (!target?.matches(".landing-page section")) return;
+
+      const heading = target.querySelector("h1, h2");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+      target.scrollIntoView({ block: "start" });
+    });
 
     return () => cancelAnimationFrame(frame);
-  }, [section]);
+  }, [key, section]);
 
   return (
     <div className="landing-page">
-      {state.logged && (
-        <HomeReturnBanner
-          name={state.name}
-          avatar={state.avatar}
-        />
-      )}
+      {logged && <HomeReturnBanner />}
 
-      <HeroSection logged={state.logged} />
+      <HeroSection logged={logged} />
 
       <LandingStrip />
 
@@ -53,13 +54,13 @@ export default function HomePage() {
 
       <BenefitsSection benefits={benefits} />
 
-      <CareerPathsSection logged={state.logged} />
+      <CareerPathsSection logged={logged} />
 
       <HowItWorksSection steps={steps} />
 
       <FaqSection faqs={faqs} />
 
-      <FinalCtaSection logged={state.logged} />
+      <FinalCtaSection logged={logged} />
     </div>
   );
 }

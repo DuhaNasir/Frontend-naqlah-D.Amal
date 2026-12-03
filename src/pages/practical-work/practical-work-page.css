@@ -1,0 +1,93 @@
+.work-list-card .btn.work-list-action {
+  min-height: var(--control-height);
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.work-list-action .button-content {
+  gap: 6px;
+}
+
+.work-list-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.work-item-details .skill-chip {
+  max-width: 100%;
+}
+
+.work-item-details .skill-chip > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-list-card > .empty {
+  border-color: #e5e7eb;
+  padding: clamp(20px, 4vw, 36px) 16px;
+}
+
+.work-list-card .ant-empty {
+  margin: 0;
+}
+
+.work-list-card .ant-empty-image {
+  height: 44px;
+  margin-block-end: 12px;
+}
+
+.work-list-card .ant-empty-image svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.work-list-card .ant-empty-description h3 {
+  font-size: 16px;
+}
+
+.work-list-card .ant-empty-description p {
+  margin-block-start: 6px;
+  text-wrap: balance;
+}
+
+.practical-work-modal .work-editor-container {
+  padding: clamp(16px, 3vw, 24px);
+}
+
+.work-editor-form .ant-form-item {
+  margin-block-end: 16px;
+}
+
+.work-editor-form .ant-form-item-label {
+  padding-block-end: 6px;
+}
+
+.work-list-heading h3 {
+  font-size: var(--section-title-size);
+}
+
+:where(.practical-work-modal) .btn {
+  min-height: var(--control-height);
+  font-size: 14px;
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  /* Ant Design needs an animation end event to settle the dialog and mask. */
+  .practical-work-modal :is(
+    .ant-zoom-appear-active,
+    .ant-zoom-enter-active,
+    .ant-zoom-leave-active,
+    .ant-fade-appear-active,
+    .ant-fade-enter-active,
+    .ant-fade-leave-active
+  ) {
+    animation: practical-work-modal-ready 1ms !important;
+  }
+
+  @keyframes practical-work-modal-ready {
+    from, to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
