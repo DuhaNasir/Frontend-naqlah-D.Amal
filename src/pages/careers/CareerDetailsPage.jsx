@@ -29,8 +29,8 @@ export default function CareerDetailsPage() {
       (state.pathMode === "interest" && !questionnaireReady(state)))
   )
     return <Navigate to="/careers" replace />;
-  const gap = skillGap(career, state.confirmed);
-  const interest = interestMatch(career, state);
+  const gap = state.logged ? skillGap(career, state.confirmed) : null;
+  const interest = state.logged ? interestMatch(career, state) : null;
   const commit = () => {
     patch({ path: career.id, started: true, onboarding: false });
     navigate("/roadmap");

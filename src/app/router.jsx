@@ -64,8 +64,7 @@ function RouteEffects() {
       "/interests": "الاهتمامات",
     };
     document.title = `${titles[pathname] || (pathname.startsWith("/courses/") ? "تفاصيل الدورة" : pathname.startsWith("/careers/") ? "تفاصيل المسار" : "التفاصيل")} | نَقلة`;
-    if (!(pathname === "/" && new URLSearchParams(search).has("section")))
-      window.scrollTo(0, 0);
+    if (pathname !== "/") window.scrollTo(0, 0);
   }, [pathname, search]);
   return null;
 }

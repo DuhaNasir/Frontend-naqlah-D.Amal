@@ -16,7 +16,7 @@ export default function HeroSection({ logged }) {
         </p>
         <div className="row wrap mt32">
           <Button to={logged ? "/dashboard" : "/auth"}>
-            {logged ? "متابعة رحلتي" : "ابدأ نَقلتك"}
+            {logged ? "متابعة رحلتي" : "سجّل وابدأ نَقلتك"}
           </Button>
           <Button
             to="/?section=how-it-works"
