@@ -1,12 +1,25 @@
 .profile-page {
   --profile-divider: color-mix(in srgb, var(--amber) 21%, white);
-  --profile-avatar-size: 68px;
-  max-width: 900px;
+  --profile-avatar-size: 76px;
+  --profile-section-gap: 10px;
+  max-width: 760px;
   margin-inline: auto;
 }
 
 .profile-page .page-heading {
+  display: block;
   margin-block-end: 18px;
+  text-align: center;
+}
+
+.profile-page .page-heading h1 {
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+.profile-page .page-heading p {
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .profile-main-card {
@@ -16,17 +29,22 @@
 .profile-main-card > .profile-section,
 .profile-main-card > .profile-personal-actions {
   min-width: 0;
-  margin-block-start: 16px;
-  padding-block-start: 16px;
+  margin-block-start: var(--profile-section-gap);
+  padding-block-start: var(--profile-section-gap);
   border-block-start: 1px solid var(--profile-divider);
 }
 
 .profile-personal-header {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-block-end: 16px;
+  justify-content: center;
+  margin-block-end: 14px;
+}
+
+.profile-personal-header > .profile-edit-control {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
 }
 
 .profile-avatar-editor {
@@ -87,8 +105,8 @@
 
 .profile-personal-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
 
 .profile-personal-fields .ant-form-item {
@@ -97,21 +115,19 @@
 }
 
 .profile-personal-fields .ant-form-item-label {
-  padding-block-end: 4px;
+  padding-block-end: 3px;
 }
 
 .profile-personal-fields .ant-input,
 .profile-personal-fields .ant-select {
+  height: 44px;
   min-height: 44px;
   font-size: 16px;
 }
 
 .profile-personal-fields .ant-input {
   padding-block: 8px;
-}
-
-.profile-personal-fields .ant-select {
-  height: 44px;
+  text-align: right;
 }
 
 .profile-personal-fields .ant-input[readonly] {
@@ -127,9 +143,14 @@
 }
 
 .profile-section-copy {
-  flex: 1 1 10rem;
+  flex: 1 1 8rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.profile-main-card .profile-section h3 {
+  font-size: 17px;
+  line-height: 1.45;
 }
 
 .profile-section-copy p {
@@ -170,9 +191,19 @@
   gap: 8px;
 }
 
+.profile-main-card .profile-personal-actions .btn {
+  min-height: 44px;
+}
+
 @media (width < 768px) {
+  .app-content:has(> .profile-page) {
+    padding-block: 18px 28px;
+    padding-inline: 14px;
+  }
+
   .profile-page {
     --profile-avatar-size: 60px;
+    --profile-section-gap: 7px;
   }
 
   .profile-page .page-heading {
@@ -181,17 +212,18 @@
 
   .profile-page .page-heading h1 {
     font-size: 22px;
-    line-height: 1.35;
+  }
+
+  .profile-page .page-heading p {
+    font-size: 13px;
   }
 
   .profile-main-card {
     padding: 14px;
   }
 
-  .profile-main-card > .profile-section,
-  .profile-main-card > .profile-personal-actions {
-    margin-block-start: 12px;
-    padding-block-start: 12px;
+  .profile-personal-header {
+    margin-block-end: 10px;
   }
 
   .profile-main-card .profile-section h3 {
@@ -199,7 +231,6 @@
   }
 
   .profile-personal-fields {
-    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 

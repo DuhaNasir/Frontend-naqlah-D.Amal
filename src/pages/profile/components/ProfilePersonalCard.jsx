@@ -118,7 +118,7 @@ export default function ProfilePersonalCard({ children }) {
               aria-label="تغيير الصورة"
               onClick={() => avatarInput.current?.click()}
             >
-              <Icon name="edit" size={14} />
+              <Icon name="upload" size={16} />
             </button>
           </div>
           {editing && (avatar || reading) && (
@@ -166,13 +166,6 @@ export default function ProfilePersonalCard({ children }) {
             <Input readOnly={!editing} maxLength={60} autoComplete="name" />
           </Form.Item>
           <Form.Item
-            name="major"
-            label="التخصص الجامعي"
-            rules={[{ required: true, message: "اختر تخصصك." }]}
-          >
-            {editing ? <Select placeholder="اختر تخصصك" options={majorOptions} /> : <Input readOnly />}
-          </Form.Item>
-          <Form.Item
             name="email"
             label="البريد الإلكتروني"
             rules={[
@@ -185,6 +178,13 @@ export default function ProfilePersonalCard({ children }) {
             ]}
           >
             <Input readOnly={!editing} dir="ltr" inputMode="email" autoComplete="email" />
+          </Form.Item>
+          <Form.Item
+            name="major"
+            label="التخصص الجامعي"
+            rules={[{ required: true, message: "اختر تخصصك." }]}
+          >
+            {editing ? <Select placeholder="اختر تخصصك" options={majorOptions} /> : <Input readOnly />}
           </Form.Item>
         </Form>
       </section>
