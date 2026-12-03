@@ -639,7 +639,7 @@ small,
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 .brand-mark {
   display: block;
@@ -2367,7 +2367,7 @@ small,
     padding: 0 16px;
   }
   .brand {
-    gap: 8px;
+    gap: 10px;
   }
   .brand-mark {
     height: 34px;
@@ -3316,9 +3316,6 @@ small,
   .landing-nav {
     gap: 18px;
     font-size: 12px;
-  }
-  .landing-header .brand {
-    gap: 9px;
   }
   .landing-hero {
     gap: 40px;
