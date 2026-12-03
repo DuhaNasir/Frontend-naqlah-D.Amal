@@ -42,7 +42,7 @@ export default function CareersPage() {
         <h1>
           {state.logged
             ? "هل أنت مهتم بمجال تقني معين؟"
-            : "سبعة مسارات، وبدايات كثيرة."}
+            : "ستة مسارات، وبدايات كثيرة."}
         </h1>
         <p>
           {state.logged
@@ -104,8 +104,7 @@ export default function CareersPage() {
           <div className="careers-toolbar" ref={results}>
             <div className="row wrap">
               <h2>
-                المسارات المهنية <span className="small muted">/ 07</span>
-              </h2>
+المسارات المهنية <span className="small muted">/ {String(careerPaths.length).padStart(2, "0")}</span>              </h2>
               {state.logged && (
                 <Badge
                   color={

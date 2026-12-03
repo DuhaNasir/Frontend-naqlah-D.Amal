@@ -24,8 +24,7 @@ export default function InterestsPage() {
           لم تحدد مجالًا بعد؟ لنستكشف اهتماماتك.
         </div>
         <h1>أي الأنشطة أقرب إليك؟</h1>
-        <p>أكمل الأسئلة الـ14 لعرض المسارات. لا توجد إجابة صحيحة أو خاطئة.</p>
-      </div>
+<p>أكمل الأسئلة الـ{questions.length} لعرض المسارات. لا توجد إجابة صحيحة أو خاطئة.</p>      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -44,11 +43,9 @@ export default function InterestsPage() {
         <div className="survey-progress">
           <div className="spread">
             <strong>استبيان الاهتمامات</strong>
-            <span>{answered} من 14 أسئلة مجابة</span>
-          </div>
+<span>{answered} من {questions.length} سؤالًا</span>          </div>
           <Progress
-            percent={Math.round((answered / 14) * 100)}
-            showInfo={false}
+percent={Math.round((answered / questions.length) * 100)}            showInfo={false}
             strokeColor="var(--purple)"
           />
         </div>
