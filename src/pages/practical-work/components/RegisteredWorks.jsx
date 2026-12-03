@@ -9,23 +9,27 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
   const confirmedKeys = new Set(confirmed.map(skillKey));
 
   return (
-    <section className="card mx-auto w-full max-w-[960px] !p-4 sm:!p-5 [&>.empty]:!p-4 [&_.ant-empty]:!my-0">
-      <div className="section-heading !mb-3 flex-wrap gap-3">
+    <section className="card mx-auto w-full max-w-[960px] !p-3 md:!p-5 [&>.empty]:!p-3 md:[&>.empty]:!p-4 [&_.ant-empty]:!my-0 max-md:[&_.ant-empty-image]:mb-2 max-md:[&_.ant-empty-image]:h-10 max-md:[&_.ant-empty-image_svg]:mb-0 max-md:[&_.ant-empty-description_h3]:text-base max-md:[&_.ant-empty-description_h3]:leading-snug max-md:[&_.ant-empty-description_p]:mt-1">
+      <div className="section-heading !mb-3 flex-wrap gap-2 md:gap-3">
         <h3>أعمالك المسجلة</h3>
-        <Button icon="plus" onClick={onAdd}>
+        <Button
+          icon="plus"
+          className="max-md:!min-h-11 max-md:!px-3 max-md:!py-2 max-md:[&_.button-content]:gap-1.5"
+          onClick={onAdd}
+        >
           إضافة عمل
         </Button>
       </div>
       {works.length ? (
         works.map((work) => (
-          <div className="activity-row flex-wrap !py-3 last:!pb-0" key={work.id}>
-            <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3">
-              <span className="float-icon shrink-0">
+          <div className="activity-row flex-wrap !py-2 last:!pb-0 md:!py-3 max-md:gap-2" key={work.id}>
+            <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-2 md:gap-3">
+              <span className="float-icon shrink-0 max-md:size-8 max-md:rounded-control">
                 <Icon name="briefcase" size={18} />
               </span>
               <div className="min-w-0 break-words">
                 <h3 className="text-base" dir="auto">{work.title}</h3>
-                <p>
+                <p className="max-md:!text-sm max-md:leading-snug">
                   {work.type}
                   {work.course && ` · ${work.course}`}
                 </p>
@@ -49,7 +53,7 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
                 variant="secondary"
                 icon="edit"
                 small
-                className="!min-h-11"
+                className="!min-h-11 max-md:!text-sm max-md:[&_.button-content]:gap-1.5"
                 onClick={() => onEdit(work)}
               >
                 تعديل
@@ -61,10 +65,11 @@ export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRem
                 }
                 okText="حذف"
                 cancelText="إلغاء"
-                okButtonProps={{ danger: true }}
+                okButtonProps={{ danger: true, className: "max-md:!min-h-11" }}
+                cancelButtonProps={{ className: "max-md:!min-h-11" }}
                 onConfirm={() => onRemove(work.id)}
               >
-                <Button variant="ghost" icon="close" small className="!min-h-11 !text-[var(--red)]">
+                <Button variant="ghost" icon="close" small className="!min-h-11 !text-[var(--red)] max-md:!text-sm max-md:[&_.button-content]:gap-1.5">
                   حذف
                 </Button>
               </Popconfirm>

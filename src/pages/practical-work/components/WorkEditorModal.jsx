@@ -77,7 +77,13 @@ function ConceptInput({ value = [], onChange, id, ...inputProps }) {
             addConcept();
           }}
         />
-        <Button htmlType="button" variant="secondary" icon="plus" className="shrink-0" onClick={addConcept}>
+        <Button
+          htmlType="button"
+          variant="secondary"
+          icon="plus"
+          className="shrink-0 max-md:!min-h-11 max-md:!px-3 max-md:!py-2 max-md:[&_.button-content]:gap-1.5"
+          onClick={addConcept}
+        >
           إضافة
         </Button>
       </div>
@@ -90,7 +96,7 @@ function ConceptInput({ value = [], onChange, id, ...inputProps }) {
               <button
                 type="button"
                 aria-label={`إزالة ${name}`}
-                className="shrink-0 rounded p-1 hover:bg-slate-200"
+                className="shrink-0 rounded p-1 hover:bg-slate-200 max-md:flex max-md:size-7 max-md:items-center max-md:justify-center"
                 onClick={() => onChange(value.filter((concept) => concept !== name))}
               >
                 <Icon name="close" size={12} />
@@ -117,16 +123,24 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
       footer={null}
       centered
       destroyOnHidden
+      classNames={{
+        root: "practical-work-modal",
+        container: "max-md:!p-4",
+        header: "max-md:pe-10",
+        title: "max-md:text-lg max-md:leading-snug",
+        close: "max-md:!size-11 max-md:!top-1 max-md:!end-1",
+        body: "max-md:!max-h-[calc(100dvh-5rem)] max-md:overscroll-contain",
+      }}
       styles={{ body: { maxHeight: "calc(100dvh - 120px)", overflowY: "auto" } }}
     >
       {!editing && (
-        <p className="small mb-4">
+        <p className="small mb-4 max-md:mb-3 max-md:text-sm max-md:leading-normal">
           أضف عملًا أنجزته، سواء كان لابًا أو واجبًا أو مشروعًا، واكتب أسماء المفاهيم والتقنيات التي استخدمتها باللغة الإنجليزية.
         </p>
       )}
       <Form
         key={editing?.id ?? suggestedDetails.title ?? "add"}
-        className="[&_.ant-form-item]:mb-4"
+        className="[&_.ant-form-item]:mb-4 max-md:[&_.ant-form-item]:mb-3 max-md:[&_.ant-form-item-label]:!pb-1 max-md:[&_.ant-form-item-extra]:leading-normal max-md:[&_input.ant-input]:min-h-11 max-md:[&_input.ant-input]:text-base max-md:[&_.ant-select]:h-11 max-md:[&_.ant-select]:min-h-11"
         layout="vertical"
         onFinish={({ concepts, ...values }) => {
           onSave(keepExistingConcepts(concepts)
@@ -182,7 +196,7 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
         >
           <ConceptInput />
         </Form.Item>
-        <Button htmlType="submit" className="full">
+        <Button htmlType="submit" className="full max-md:!min-h-11 max-md:!py-2">
           {editing ? "حفظ التعديلات" : "حفظ العمل"}
         </Button>
       </Form>

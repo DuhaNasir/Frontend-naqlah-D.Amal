@@ -23,12 +23,12 @@ export default function BenefitsSection({ benefits }) {
             </h2>
 
             <p
+  className="mt24"
   style={{
     width: "100%",
     maxWidth: "none",
     whiteSpace: "normal",
     overflowWrap: "break-word",
-    marginTop: "24px",
     textAlign: "right",
   }}
 >

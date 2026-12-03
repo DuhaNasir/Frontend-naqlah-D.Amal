@@ -1,0 +1,227 @@
+.auth-form .auth-demo-divider {
+  margin: 22px 0 16px;
+}
+
+@media (max-width: 767px) {
+  .auth-page {
+    margin: 16px auto;
+    max-width: min(540px, calc(100% - 24px));
+    border-radius: 14px;
+  }
+
+  .auth-page .auth-form {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .auth-form .auth-tabs {
+    margin-bottom: 16px;
+  }
+
+  .auth-tabs button {
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+
+  .auth-page .auth-form h1,
+  .onboard-entry .onboard-heading h1 {
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  .auth-form > .small,
+  .onboard-entry .onboard-heading p {
+    font-size: 14px;
+  }
+
+  .auth-form .ant-alert {
+    margin-top: 12px;
+    padding: 8px 10px;
+  }
+
+  .auth-page .auth-form form {
+    margin-top: 16px;
+  }
+
+  .auth-form .ant-form-item {
+    margin-bottom: 12px;
+  }
+
+  .auth-form .ant-form-item .ant-form-item-label {
+    padding-bottom: 4px;
+  }
+
+  .auth-form .ant-form-item .ant-form-item-label label {
+    margin-bottom: 0;
+  }
+
+  .auth-form .ant-form-item input.ant-input,
+  .auth-form .ant-form-item .ant-select,
+  .onboard-entry .add-skill input.ant-input {
+    font-size: 16px;
+  }
+
+  .auth-form .ant-form-item > .ant-form-item-row .ant-form-item-control-input,
+  .auth-form .ant-form-item-control-input-content > input,
+  .auth-form .ant-input-affix-wrapper,
+  .auth-form .ant-select,
+  .onboard-entry .add-skill input.ant-input {
+    min-height: 44px;
+  }
+
+  .auth-form .ant-form-item-control-input-content > input,
+  .auth-form .ant-input-affix-wrapper,
+  .onboard-entry .add-skill input.ant-input {
+    padding-block: 8px;
+  }
+
+  .auth-form .auth-note {
+    margin-top: 8px;
+  }
+
+  .auth-form .auth-demo-divider {
+    margin: 12px 0 8px;
+  }
+
+  .auth-form .btn.full,
+  .onboard-entry .card .btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .auth-form .button-content,
+  .onboard-entry .button-content {
+    gap: 6px;
+  }
+
+  .onboard-entry.onboard {
+    margin: 16px auto 24px;
+    padding-inline: 12px;
+  }
+
+  .onboard-entry .onboard-top,
+  .onboard-entry .stepper,
+  .onboard-entry .onboard-heading {
+    margin-bottom: 16px;
+  }
+
+  .onboard-entry .step {
+    flex: 0 1 44px;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .onboard-entry .step b {
+    width: 24px;
+    height: 24px;
+  }
+
+  .onboard-entry .step span {
+    font-size: 11px;
+  }
+
+  .onboard-entry .stepper .step-line {
+    position: relative;
+    top: -11px;
+    min-width: 0;
+    margin-inline: 4px;
+  }
+
+  .onboard-entry .card.cv-upload-card,
+  .onboard-entry .skill-review-card {
+    padding: 14px;
+  }
+
+  .onboard-entry .card h2 {
+    font-size: 18px;
+  }
+
+  .onboard-entry .cv-dragger .ant-upload-drag .upload-icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+  }
+
+  .onboard-entry .cv-dragger .upload-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .onboard-entry .cv-dragger .ant-upload-drag .ant-upload.ant-upload-btn {
+    padding: 12px 8px;
+  }
+
+  .onboard-entry .cv-dragger h3,
+  .onboard-entry .cv-file strong {
+    font-size: 15px;
+  }
+
+  .onboard-entry .cv-file {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .onboard-entry .cv-file > svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .onboard-entry .cv-file .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .onboard-entry .cv-upload-card .text-link {
+    font-size: 13px;
+  }
+
+  .onboard-entry .cv-upload-card .spread {
+    gap: 0 8px;
+  }
+
+  .onboard-entry .card .actions {
+    margin-top: 12px;
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  .onboard-entry .skill-review-card .big-number {
+    font-size: 24px;
+    margin: 0;
+  }
+
+  .onboard-entry .skill-toolbar {
+    margin: 0 0 12px;
+  }
+
+  .onboard-entry .skill-list {
+    gap: 6px;
+  }
+
+  .onboard-entry .skill-review {
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .onboard-entry .skill-review .ant-checkbox-wrapper.skill-review-checkbox {
+    width: 44px;
+    height: 44px;
+  }
+
+  .onboard-entry .skill-review-card .empty {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .onboard-entry .add-skill {
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .onboard-entry .add-skill input.ant-input {
+    min-width: 0;
+  }
+}

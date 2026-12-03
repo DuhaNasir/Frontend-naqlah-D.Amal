@@ -22,7 +22,7 @@ export default function SkillReviewStep() {
       }
     >
       <div className="grid lg:justify-center lg:grid-cols-[minmax(0,calc(100%_-_290px_-_1.5rem))]">
-        <section className="card">
+        <section className="card skill-review-card">
           <div className={fromCv ? "spread" : "spread mb-4"}>
             <h2>مراجعة المهارات</h2>
             <div className="text-center" aria-live="polite">

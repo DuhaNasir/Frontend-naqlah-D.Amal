@@ -11,6 +11,7 @@ import CareerPathsSection from "./components/CareerPathsSection.jsx";
 import HowItWorksSection from "./components/HowItWorksSection.jsx";
 import FaqSection from "./components/FaqSection.jsx";
 import FinalCtaSection from "./components/FinalCtaSection.jsx";
+import "./home-mobile.css";
 
 // Home page content
 import { benefits, steps, faqs } from "./homeContent.js";

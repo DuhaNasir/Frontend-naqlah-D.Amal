@@ -7,6 +7,7 @@ import {
   initialState,
   useNaqlah,
 } from "../../shared/context/NaqlahContext.jsx";
+import "./auth-mobile.css";
 
 export default function AuthPage() {
   const [params] = useSearchParams();
@@ -158,7 +159,7 @@ export default function AuthPage() {
               : "تُحفظ خطوات التجربة في هذا المتصفح."}
           </p>
         </Form>
-        <div className="divider" style={{ margin: "22px 0 16px" }} />
+        <div className="divider auth-demo-divider" />
         <Button
           variant="ghost"
           className="full"

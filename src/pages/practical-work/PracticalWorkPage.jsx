@@ -18,7 +18,7 @@ export default function PracticalWorkPage() {
   } = usePracticalWork();
 
   return (
-    <>
+    <div className="practical-work-page contents max-md:[&_.page-heading]:mb-4 max-md:[&_.page-heading_h1]:text-2xl max-md:[&_.page-heading_h1]:leading-snug max-md:[&_.page-heading_p]:leading-normal">
       <PageHeader
         title="حوّل ما تعلمته إلى دليل عملي."
         subtitle="وثّق أعمالك التطبيقية، مثل اللابات والواجبات والمشاريع، وأضف المفاهيم والتقنيات التي استخدمتها في كل عمل."
@@ -37,6 +37,6 @@ export default function PracticalWorkPage() {
         onClose={closeEditor}
         onSave={save}
       />
-    </>
+    </div>
   );
 }
