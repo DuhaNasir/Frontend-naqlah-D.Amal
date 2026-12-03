@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import Brand from "../shared/components/Brand.jsx";
 import Button from "../shared/components/Button.jsx";
 import Icon from "../shared/components/Icon.jsx";
-import PrototypeTools from "../shared/components/PrototypeTools.jsx";
 import { useNaqlah } from "../shared/context/NaqlahContext.jsx";
 
 const sections = [
@@ -107,7 +106,6 @@ export default function PublicLayout() {
       <footer className={home ? "public-footer landing-footer" : "public-footer"}>
         <Brand />
         <span>مهارة اليوم، نَقلة الغد.</span>
-        {home ? <PrototypeTools inline /> : <span />}
       </footer>
     </>
   );

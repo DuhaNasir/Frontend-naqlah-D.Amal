@@ -723,26 +723,6 @@ small,
   color: var(--muted);
   font-size: 12px;
 }
-.eval-fab {
-  position: fixed;
-  bottom: 18px;
-  left: 20px;
-  z-index: 30;
-  border: 1px solid #cbd5e1;
-  background: white;
-  box-shadow: 0 4px 20px #0f172a10;
-  padding: 9px 13px;
-  border-radius: 10px;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-}
-.eval-fab:hover {
-  color: var(--blue);
-  border-color: var(--blue);
-}
 /* Account */
 .auth-page {
   max-width: 1180px;
@@ -2108,79 +2088,6 @@ small,
 .modal .actions {
   margin-top: 24px;
 }
-.eval-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.eval-stats > div {
-  background: var(--paper);
-  border: 1px solid var(--border);
-  padding: 16px;
-  border-radius: 10px;
-}
-.eval-stats strong {
-  display: block;
-  font:
-    600 26px Inter,
-    sans-serif;
-}
-.eval-stats span {
-  font-size: 12px;
-  color: var(--muted);
-}
-.screen-map {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 16px 0 24px;
-}
-.screen-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 13px;
-  font-size: 13px;
-  text-align: right;
-}
-.screen-link:hover {
-  background: var(--paper);
-  border-color: #93c5fd;
-}
-.screen-link span {
-  font:
-    11px Inter,
-    sans-serif;
-  color: #94a3b8;
-}
-.screen-link svg {
-  margin-inline-start: auto;
-  color: #94a3b8;
-}
-.scenario-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 16px;
-}
-.scenario {
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-align: right;
-  font-size: 14px;
-}
-.scenario:hover {
-  border-color: var(--blue);
-  background: #f8fbff;
-}
-.scenario p {
-  font-size: 12px;
-  margin-top: 3px;
-}
 .toast {
   position: fixed;
   bottom: 26px;
@@ -2435,10 +2342,6 @@ small,
   .step-line {
     margin: 0 9px;
     min-width: 10px;
-  }
-  .eval-fab {
-    bottom: 14px;
-    left: 14px;
   }
   .app-footer {
     padding-bottom: 20px;
@@ -2741,27 +2644,6 @@ small,
   }
   .modal-header {
     gap: 12px;
-  }
-  .eval-stats {
-    gap: 8px;
-  }
-  .eval-stats > div {
-    padding: 12px;
-  }
-  .eval-stats strong {
-    font-size: 23px;
-  }
-  .eval-stats span {
-    font-size: 10px;
-  }
-  .screen-map {
-    grid-template-columns: 1fr;
-  }
-  .scenario-grid {
-    grid-template-columns: 1fr;
-  }
-  .screen-link {
-    padding: 9px 12px;
   }
   .app-footer {
     flex-direction: column;
@@ -3445,11 +3327,6 @@ small,
 }
 .landing-footer {
   margin-top: 0;
-}
-.landing-footer .eval-fab-inline {
-  position: static;
-  z-index: auto;
-  flex: none;
 }
 @media (max-width: 1100px) {
   .landing-header {

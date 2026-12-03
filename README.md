@@ -302,7 +302,6 @@ naqlah-frontend/
     │   │   ├── LoadingState.jsx
     │   │   ├── Notice.jsx
     │   │   ├── PageHeader.jsx
-    │   │   ├── PrototypeTools.jsx
     │   │   ├── Stepper.jsx
     │   │   └── skills/
     │   │       ├── MatchIndicator.jsx
@@ -428,7 +427,6 @@ src/shared/components/
 | `Icon.jsx` | Shared icon component. |
 | `Notice.jsx` | Informational message component. |
 | `Stepper.jsx` | Multi-step workflow indicator. |
-| `PrototypeTools.jsx` | Prototype demonstration and navigation utilities. |
 
 ### Skill Components
 

@@ -11,7 +11,6 @@ import PublicLayout from "../layouts/PublicLayout.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import LoadingState from "../shared/components/LoadingState.jsx";
 import ErrorState from "../shared/components/ErrorState.jsx";
-import PrototypeTools from "../shared/components/PrototypeTools.jsx";
 import { useNaqlah } from "../shared/context/NaqlahContext.jsx";
 
 const HomePage = lazy(() => import("../pages/home/HomePage.jsx"));
@@ -103,10 +102,6 @@ export default function AppRouter() {
           </Route>
         </Routes>
       </Suspense>
-      <Routes>
-        <Route path="/" element={null} />
-        <Route path="*" element={<PrototypeTools />} />
-      </Routes>
     </HashRouter>
   );
 }
