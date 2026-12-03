@@ -642,14 +642,10 @@ small,
   gap: 12px;
 }
 .brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--blue);
-  color: white;
-  width: 42px;
+  display: block;
+  flex-shrink: 0;
+  width: auto;
   height: 42px;
-  border-radius: 12px;
 }
 .brand-name {
   font-size: 27px;
@@ -722,6 +718,9 @@ small,
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 12px;
+}
+.public-footer .brand-mark {
+  height: 36px;
 }
 /* Account */
 .auth-page {
@@ -1347,9 +1346,6 @@ small,
   align-items: center;
   gap: 10px;
   font-size: 13px;
-}
-.mobile-brand {
-  display: none;
 }
 .app-content {
   max-width: 1280px;
@@ -2260,26 +2256,12 @@ small,
   .mobile-menu {
     display: inline-flex;
   }
-  .mobile-brand {
-    display: inline-flex;
-  }
   .app-topbar {
     height: 72px;
     gap: 12px;
     padding: 0 20px;
   }
   .app-topbar .crumb {
-    display: none;
-  }
-  .mobile-brand .brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-  }
-  .mobile-brand .brand-name {
-    font-size: 22px;
-  }
-  .mobile-brand .brand small {
     display: none;
   }
   .app-content {
@@ -2388,9 +2370,7 @@ small,
     gap: 8px;
   }
   .brand-mark {
-    width: 34px;
     height: 34px;
-    border-radius: 10px;
   }
   .brand-name {
     font-size: 23px;
