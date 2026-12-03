@@ -43,7 +43,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 dashboard-metrics">
         {[
           [
-            "المهارات المؤكدة",
+            "المهارات",
             String(state.confirmed.length).padStart(2, "0"),
             "بعد مراجعتك وتأكيدك",
             "check",

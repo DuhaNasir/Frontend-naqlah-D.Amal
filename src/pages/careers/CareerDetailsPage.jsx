@@ -1,6 +1,7 @@
 import { App, Progress } from "antd";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getCareer } from "./services/careerCatalog.js";
+import { selectCareer } from "./services/careerSelection.js";
 import {
   interestMatch,
   questionnaireReady,
@@ -32,7 +33,7 @@ export default function CareerDetailsPage() {
   const gap = state.logged ? skillGap(career, state.confirmed) : null;
   const interest = state.logged ? interestMatch(career, state) : null;
   const commit = () => {
-    patch({ path: career.id, started: true, onboarding: false });
+    patch(selectCareer(career.id));
     navigate("/roadmap");
     message.success("خطتك جاهزة للتجربة. إنجازك السابق محفوظ.");
   };
@@ -90,7 +91,7 @@ export default function CareerDetailsPage() {
                   <h3 className="mt8">
                     {gap.matched.length} من {career.skills.length} مهارات مطلوبة
                   </h3>
-                  <p className="small mt8">يُحسب من المهارات المؤكدة فقط.</p>
+                  <p className="small mt8">يُحسب من المهارات فقط.</p>
                 </div>
               </div>
               <div className="gap-section">

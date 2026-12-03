@@ -5,6 +5,8 @@ export default function SkillExtractionPanel({
   skills,
   selected = [],
   onChange,
+  checkboxAtEnd = false,
+  hiddenSource,
   status = "candidate",
   empty = "لا توجد مهارات في هذه المجموعة.",
 }) {
@@ -28,23 +30,43 @@ export default function SkillExtractionPanel({
     );
   return (
     <div className="skill-list">
-      {skills.map((skill) => (
-        <div
-          key={skill.name}
-          className={`skill-review ${selected.includes(skill.name) ? "checked" : ""}`}
-        >
-          <Checkbox
-            checked={selected.includes(skill.name)}
-            onChange={(event) => onChange(skill.name, event.target.checked)}
+      {skills.map((skill) => {
+        const checked = selected.includes(skill.name);
+        return (
+          <div
+            key={skill.name}
+            className={`skill-review ${checked ? "checked" : ""}`}
+            dir={checkboxAtEnd ? "ltr" : undefined}
           >
-            <span className="name">{skill.name}</span>
-          </Checkbox>
-          <span className="source">{skill.source || "مرشحة"}</span>
-          {selected.includes(skill.name) && (
-            <span className="check-state">للتأكيد</span>
-          )}
-        </div>
-      ))}
+            {checkboxAtEnd ? (
+              <span className="name flex-1 min-w-0 break-all text-left">{skill.name}</span>
+            ) : (
+              <Checkbox
+                checked={checked}
+                onChange={(event) => onChange(skill.name, event.target.checked)}
+              >
+                <span className="name">{skill.name}</span>
+              </Checkbox>
+            )}
+            {(!hiddenSource || skill.source !== hiddenSource) && (
+              <span className="source" dir={checkboxAtEnd ? "auto" : undefined}>
+                {skill.source || "مرشحة"}
+              </span>
+            )}
+            {!checkboxAtEnd && checked && (
+              <span className="check-state">للتأكيد</span>
+            )}
+            {checkboxAtEnd && (
+              <Checkbox
+                className="skill-review-checkbox"
+                aria-label={`تأكيد المهارة: ${skill.name}`}
+                checked={checked}
+                onChange={(event) => onChange(skill.name, event.target.checked)}
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

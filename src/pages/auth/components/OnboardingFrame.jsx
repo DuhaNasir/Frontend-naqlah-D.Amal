@@ -1,9 +1,11 @@
 import Badge from "../../../shared/components/Badge.jsx";
 import Stepper from "../../../shared/components/Stepper.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
+import "../auth-mobile.css";
+
 export default function OnboardingFrame({ step, title, subtitle, children }) {
   return (
-    <div className="onboard">
+    <div className="onboard onboard-entry">
       <div className="onboard-top">
         <span className="prototype-pill">
           <Icon name="spark" size={14} />

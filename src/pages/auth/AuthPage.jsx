@@ -1,4 +1,4 @@
-import { App, Form, Input, Select } from "antd";
+import { Form, Input, Select } from "antd";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../shared/components/Button.jsx";
 import Badge from "../../shared/components/Badge.jsx";
@@ -7,13 +7,13 @@ import {
   initialState,
   useNaqlah,
 } from "../../shared/context/NaqlahContext.jsx";
+import "./auth-mobile.css";
 
 export default function AuthPage() {
   const [params] = useSearchParams();
   const signup = params.get("mode") !== "login";
   const [form] = Form.useForm();
   const { state, patch, setState, resetDemo } = useNaqlah();
-  const { message } = App.useApp();
   const navigate = useNavigate();
   const submit = (values) => {
     if (signup) {
@@ -36,6 +36,7 @@ export default function AuthPage() {
       <section className="auth-form">
         <div className="auth-tabs" role="tablist" aria-label="نوع الدخول">
           <button
+            type="button"
             role="tab"
             aria-selected={signup}
             className={signup ? "active" : ""}
@@ -47,6 +48,7 @@ export default function AuthPage() {
             إنشاء حساب
           </button>
           <button
+            type="button"
             role="tab"
             aria-selected={!signup}
             className={!signup ? "active" : ""}
@@ -106,6 +108,7 @@ export default function AuthPage() {
           >
             <Input
               dir="ltr"
+              inputMode="email"
               placeholder="you@example.com"
               autoComplete="email"
             />
@@ -133,7 +136,6 @@ export default function AuthPage() {
             rules={[
               { required: true, min: 8, message: "استخدم 8 أحرف على الأقل." },
             ]}
-            extra="استخدم بيانات تجريبية. لا تُحفظ كلمة المرور في النموذج."
           >
             <Input.Password
               placeholder="8 أحرف على الأقل"
@@ -143,35 +145,10 @@ export default function AuthPage() {
           <Button htmlType="submit" className="full">
             {signup ? "إنشاء الحساب والمتابعة" : "الدخول إلى لوحة التحكم"}
           </Button>
-          <p className="auth-note">
-            {signup
-              ? "الخطوة التالية: رفع سيرتك ومراجعة مهاراتك."
-              : "تُحفظ خطوات التجربة في هذا المتصفح."}
-          </p>
+          {signup && (
+            <p className="auth-note">الخطوة التالية: رفع سيرتك ومراجعة مهاراتك.</p>
+          )}
         </Form>
-        <div className="divider" style={{ margin: "22px 0 16px" }} />
-        <Button
-          variant="ghost"
-          className="full"
-          small
-          icon="spark"
-          onClick={() => {
-            if (signup) {
-              form.setFieldsValue({
-                name: "ضحى",
-                email: "duha@example.com",
-                major: "علوم الحاسب",
-                password: "NaqlahDemo26",
-              });
-              message.info("بيانات تجريبية جاهزة. اضغط إنشاء الحساب للمتابعة.");
-            } else {
-              resetDemo("returning");
-              navigate("/dashboard");
-            }
-          }}
-        >
-          {signup ? "تعبئة بيانات للتجربة" : "تجربة حساب طالب عائد"}
-        </Button>
       </section>
       <aside className="auth-art">
         <div className="art-top">

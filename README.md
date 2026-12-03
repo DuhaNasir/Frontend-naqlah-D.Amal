@@ -154,8 +154,7 @@ The project uses React Router to manage navigation between pages.
 | `/dashboard` | Dashboard | Student dashboard. |
 | `/roadmap` | Learning Roadmap | Personalized or foundational learning roadmap. |
 | `/projects` | Practical Work | Projects, labs, assignments, and practical work. |
-| `/courses` | Courses | Courses and learning records. |
-| `/courses/:id` | Course Details | Detailed information about a selected course. |
+| `/courses/:id` | Course Details | A Learning Roadmap activity and its completion status. |
 | `/interests` | Interests | Career interest questionnaire. |
 | `/profile` | Profile | Student profile and personal information. |
 | `/settings` | Settings | Application settings. |
@@ -229,11 +228,8 @@ naqlah-frontend/
     │   │       └── careerMatching.js
     │   │
     │   ├── courses/
-    │   │   ├── CoursesPage.jsx
     │   │   ├── CourseDetailsPage.jsx
     │   │   ├── api/
-    │   │   ├── components/
-    │   │   │   └── CourseRecordForm.jsx
     │   │   ├── hooks/
     │   │   └── services/
     │   │
@@ -358,7 +354,7 @@ Used for authenticated student application pages in the prototype.
 Responsibilities:
 
 - Displays the application sidebar.
-- Provides navigation to Dashboard, Roadmap, Projects, and Courses.
+- Provides navigation to Dashboard, Roadmap, and Projects.
 - Includes Profile and Settings navigation.
 - Supports collapsible sidebar behavior.
 - Displays the profile avatar in the header when the sidebar is collapsed.
@@ -374,10 +370,8 @@ Example:
 
 ```text
 courses/
-├── CoursesPage.jsx
 ├── CourseDetailsPage.jsx
 ├── api/
-├── components/
 ├── hooks/
 └── services/
 ```
@@ -539,9 +533,8 @@ Student pages use `AppLayout`.
 Examples:
 
 - Dashboard
-- Roadmap
+- Roadmap and its learning activities
 - Projects
-- Courses
 - Interests
 - Profile
 - Settings
@@ -592,7 +585,7 @@ The prototype demonstrates a student journey that includes:
 
 ### 3. Skill Confirmation
 
-Skills extracted from CVs or practical work remain candidate skills until confirmed by the student.
+Recognized skills from the demo CV review and saved practical work are confirmed automatically. Students can revise these selections in skill review.
 
 Course concepts do not automatically become confirmed skills.
 
@@ -646,9 +639,9 @@ Students can enter practical work information, including:
 
 - Work title
 - Work type
-- Optional course association
-- Description
 - Applied concepts
+
+Saved course associations and descriptions are preserved when existing work is edited.
 
 PDF analysis of practical work is not currently implemented.
 
