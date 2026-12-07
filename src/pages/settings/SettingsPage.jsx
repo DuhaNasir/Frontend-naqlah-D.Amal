@@ -3,10 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
 import PageHeader from "../../shared/components/PageHeader.jsx";
 import Button from "../../shared/components/Button.jsx";
+import { mockAuthEnabled } from "../auth/services/authMode.js";
 import Notice from "../../shared/components/Notice.jsx";
 
 export default function SettingsPage() {
-  const { resetDemo, patch } = useNaqlah();
+  const { resetDemo, signOut, signingOut } = useNaqlah();
   const navigate = useNavigate();
   return (
     <>
@@ -52,8 +53,7 @@ export default function SettingsPage() {
               okText="بدء تجربة جديدة"
               cancelText="إلغاء"
               onConfirm={() => {
-                resetDemo("new");
-                navigate("/");
+                if (resetDemo("new")) navigate("/");
               }}
             >
               <Button variant="secondary" icon="spark">
@@ -65,9 +65,9 @@ export default function SettingsPage() {
           <Button
             variant="ghost"
             icon="logout"
-            onClick={() => {
-              patch({ logged: false });
-              navigate("/");
+            loading={signingOut}
+            onClick={async () => {
+              if (await signOut()) navigate("/");
             }}
           >
             تسجيل الخروج
@@ -75,8 +75,9 @@ export default function SettingsPage() {
         </section>
       </div>
       <Notice tone="neutral" className="mt24">
-        تسجيل الحساب واستخراج المهارات وتوليد الخطة في هذا النموذج محاكاة. لا
-        يُرفع ملف CV أو كلمة مرور إلى خادم.
+        {mockAuthEnabled
+          ? "تسجيل الحساب واستخراج المهارات وتوليد الخطة في هذا النموذج محاكاة. لا يُرفع ملف CV أو كلمة مرور إلى خادم."
+          : "استخراج المهارات وتوليد الخطة في هذا النموذج محاكاة. لا يُرفع ملف CV إلى خادم."}
       </Notice>
     </>
   );

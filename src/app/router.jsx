@@ -10,6 +10,8 @@ import {
 import PublicLayout from "../layouts/PublicLayout.jsx";
 import AppLayout from "../layouts/AppLayout.jsx";
 import LoadingState from "../shared/components/LoadingState.jsx";
+import Button from "../shared/components/Button.jsx";
+import Notice from "../shared/components/Notice.jsx";
 import ErrorState from "../shared/components/ErrorState.jsx";
 import { useNaqlah } from "../shared/context/NaqlahContext.jsx";
 
@@ -42,8 +44,21 @@ const InterestsPage = lazy(
 );
 
 function ProtectedRoute() {
-  const { state } = useNaqlah();
-  return state.logged ? <Outlet /> : <Navigate to="/auth?mode=login" replace />;
+  const { authStatus, retryLiveVerification } = useNaqlah();
+  if (authStatus === "checking") {
+    return <LoadingState text="جاري التحقق من تسجيل الدخول…" />;
+  }
+  if (authStatus === "unavailable") {
+    return (
+      <section className="public-container">
+        <Notice>تعذّر التحقق من تسجيل الدخول. حاول مرة أخرى.</Notice>
+        <Button className="mt16" onClick={() => void retryLiveVerification()}>
+          إعادة المحاولة
+        </Button>
+      </section>
+    );
+  }
+  return authStatus === "authenticated" ? <Outlet /> : <Navigate to="/auth?mode=login" replace />;
 }
 function RouteEffects() {
   const { pathname, search } = useLocation();
