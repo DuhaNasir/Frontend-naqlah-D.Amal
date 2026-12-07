@@ -6,10 +6,14 @@ import {
   useEffect,
   useState,
 } from "react";
+import { App } from "antd";
+import { useLiveSession } from "../../pages/auth/hooks/useLiveSession.js";
+import { mockAuthEnabled } from "../../pages/auth/services/authMode.js";
 import { sampleSkills } from "../../pages/auth/services/demoExtraction.js";
 import { questionnaireReady } from "../../pages/careers/services/careerMatching.js";
 import { normalizeWorkProgress, patchWorkProgress } from "../../pages/practical-work/services/workProgress.js";
 import { applyCvSkillPatch, normalizeCvSkillState, projectCvSkillState } from "./cvSkillState.js";
+import { createLiveProgress } from "./liveProgressStorage.js";
 import { createPrototypeProgress, prototypeProgressKey } from "./prototypeProgressStorage.js";
 
 const INTEREST_VERSION = 2;
@@ -45,41 +49,56 @@ export const initialState = () => ({
 const Context = import.meta.hot?.data.naqlahContext ?? createContext(null);
 if (import.meta.hot) import.meta.hot.data.naqlahContext = Context;
 
+function normalizeState(saved) {
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+    return initialState();
+  }
+
+  const state = normalizeCvSkillState(normalizeWorkProgress({
+    ...initialState(),
+    ...saved,
+    workOnlyConfirmed: saved.workOnlyConfirmed,
+  }));
+
+  if (saved.interestVersion !== INTEREST_VERSION) {
+    state.interests = {};
+    state.interestSubmitted = false;
+    state.interestVersion = INTEREST_VERSION;
+  }
+
+  // Older skill reviews could clear the path choice after an interest submission.
+  if (questionnaireReady(state) && !["direct", "interest"].includes(state.pathMode)) {
+    return { ...state, pathMode: "interest" };
+  }
+
+  return state;
+}
+
 function readState() {
   try {
     const saved = JSON.parse(localStorage.getItem(prototypeProgressKey) || "null");
-
-    if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
-      return initialState();
-    }
-
-    const state = normalizeCvSkillState(normalizeWorkProgress({
-      ...initialState(),
-      ...saved,
-      workOnlyConfirmed: saved.workOnlyConfirmed,
-    }));
-
-    if (saved.interestVersion !== INTEREST_VERSION) {
-      state.interests = {};
-      state.interestSubmitted = false;
-      state.interestVersion = INTEREST_VERSION;
-    }
-
-    // Older skill reviews could clear the path choice after an interest submission.
-    if (questionnaireReady(state) && !["direct", "interest"].includes(state.pathMode)) {
-      return { ...state, pathMode: "interest" };
-    }
-
-    return state;
+    return normalizeState(saved);
   } catch {
     return initialState();
   }
 }
 
 export function NaqlahProvider({ children }) {
-  const [progress] = useState(() => createPrototypeProgress(readState(), (snapshot) => {
-    localStorage.setItem(prototypeProgressKey, JSON.stringify(snapshot));
-  }));
+  const live = useLiveSession();
+  return (
+    <StudentProvider key={live.user?.id ?? "guest"} live={live}>
+      {children}
+    </StudentProvider>
+  );
+}
+
+function StudentProvider({ children, live }) {
+  const { message } = App.useApp();
+  const [progress] = useState(() => mockAuthEnabled
+    ? createPrototypeProgress(readState(), (snapshot) => {
+      localStorage.setItem(prototypeProgressKey, JSON.stringify(snapshot));
+    })
+    : createLiveProgress(live.user, initialState, normalizeState));
 
   const [state, renderState] = useState(progress.current);
 
@@ -87,7 +106,7 @@ export function NaqlahProvider({ children }) {
     try {
       progress.persist();
     } catch {
-      /* The demo still works when browser storage is unavailable. */
+      // Students can still use the current in-memory state if storage is unavailable.
     }
   }, [progress, state]);
 
@@ -106,6 +125,16 @@ export function NaqlahProvider({ children }) {
   );
 
   const resetDemo = useCallback((scenario = "new") => {
+    if (!mockAuthEnabled) {
+      try {
+        renderState(progress.reset());
+        return true;
+      } catch {
+        message.error("تعذّرت إعادة ضبط التقدّم في هذا المتصفح.");
+        return false;
+      }
+    }
+
     const next = initialState();
 
     if (scenario !== "new")
@@ -137,10 +166,44 @@ export function NaqlahProvider({ children }) {
       });
 
     setState(next);
-  }, [setState]);
+    return true;
+  }, [message, progress, setState]);
+
+  const authStatus = mockAuthEnabled
+    ? (state.logged ? "authenticated" : "guest")
+    : live.status;
+  const student = projectCvSkillState(mockAuthEnabled ? state : {
+    ...state,
+    logged: authStatus === "authenticated",
+  });
+
+  async function signOut() {
+    if (mockAuthEnabled) {
+      patch({ logged: false });
+      return true;
+    }
+    try {
+      return await live.signOut();
+    } catch {
+      message.error("تعذّر تسجيل الخروج. حاول مرة أخرى.");
+      return false;
+    }
+  }
 
   return (
-    <Context.Provider value={{ state: projectCvSkillState(state), patch, setState, resetDemo }}>
+    <Context.Provider value={{
+      state: student,
+      patch,
+      setState,
+      resetDemo,
+      authStatus,
+      apiRequest: live.apiRequest,
+      studentQueryKey: live.studentQueryKey,
+      startLiveSession: live.start,
+      retryLiveVerification: live.retry,
+      signingOut: live.signingOut,
+      signOut,
+    }}>
       {children}
     </Context.Provider>
   );

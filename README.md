@@ -470,6 +470,64 @@ This is not a database connection.
 
 ---
 
+## LIVE Authentication and Protected APIs
+
+Run `npm run dev` for MOCK mode. `VITE_NAQLAH_LOCAL_AUTH` defaults to MOCK unless set to `false`. LIVE requires both values in a local `.env.local` (replace the example origin with the backend HTTPS origin):
+
+```dotenv
+VITE_NAQLAH_LOCAL_AUTH=false
+VITE_NAQLAH_API_BASE_URL=https://api.example.test
+```
+
+Restart Vite after changing the variables. For a deployment, set them before `npm run build`. The base URL is an origin, without an `/api` suffix. Vite exposes these values to the browser.
+
+LIVE login and registration use Sanctum Bearer tokens. The frontend keeps the token in the tab's `sessionStorage`, loads it after a refresh, and verifies it with `GET /api/user` before protected routes render. A confirmed authentication `401` or a successful logout ends the local session. Temporary verification failures keep the token and offer a retry.
+
+### Calling protected endpoints
+
+Read `apiRequest` and `studentQueryKey` from `useNaqlah()` in `src/shared/context/NaqlahContext.jsx`. Both are available after LIVE verification and are `null` in MOCK or when verification is pending or unavailable. Keep each feature's existing MOCK flow. The shared request accepts a relative `/api/…` path, defaults to GET, and sends JSON when given a body. It attaches the current session's Bearer header and resolves to the parsed JSON body or `null` for an empty response.
+
+For a feature with GET and POST on the same endpoint, pass its verified backend path and a unique feature name to a hook like this:
+
+```jsx
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError } from "../../shared/api/apiClient.js";
+import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
+
+function useStudentResource(featureName, path) {
+  const { apiRequest, studentQueryKey } = useNaqlah();
+  const queryClient = useQueryClient();
+  const key = [...(studentQueryKey ?? ["inactive"]), featureName, path];
+  const resource = useQuery({
+    queryKey: key,
+    enabled: Boolean(apiRequest),
+    queryFn: ({ signal }) => apiRequest(path, { signal }),
+    retry: (count, error) => count === 0 &&
+      (error.code === "network" || error.status >= 500),
+  });
+
+  const save = useMutation({
+    mutationFn: (body) => {
+      if (!apiRequest) throw new ApiError("unauthorized");
+      return apiRequest(path, { method: "POST", body });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+
+  return { resource, save, canSave: Boolean(apiRequest) && !save.isPending };
+}
+```
+
+Render loading from the enabled query's `isPending` and disable duplicate submits while a mutation is pending. Use `ApiError.code` and `status` for feedback. For `422`, map `error.fields` to your form's Arabic field messages. An active session's `401` is handled centrally. For network and temporary server errors, keep the current form data and offer a retry. Forward the TanStack Query `signal` for GETs and treat `AbortError` as cancellation. Before retrying a POST after an interrupted request, refresh the resource to check whether the server applied it.
+
+Prefix protected query keys with `studentQueryKey`, then add the feature name and any resource IDs or filters. Logout, a confirmed `401`, and account switches evict the old session's query scope. Invalidate the matching scoped keys after a successful mutation so the UI reads the server's latest state.
+
+LIVE progress for features awaiting API integration is temporarily saved in browser storage under the verified student's ID. It includes CV metadata and review, skills, interests, career selection, roadmap, and practical work. This snapshot is device- and browser-local and stays separate from MOCK. It contains neither raw CV files nor verified profile fields. For an integrated feature, read and write through the API and treat server data as authoritative.
+
+Keep tokens and passwords out of logs, query keys, progress snapshots, screenshots, and committed files. Feature code should use `apiRequest` for Bearer attachment. Same-origin scripts can read browser storage, so avoid injecting untrusted HTML or scripts.
+
+---
+
 ## Styles and Design System
 
 The project follows the Naqlah design system to maintain a consistent appearance across all pages.
