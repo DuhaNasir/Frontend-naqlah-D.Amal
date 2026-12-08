@@ -30,6 +30,7 @@ function candidate(row, sourceId) {
     skillId,
     name: name.trim(),
     sourceId: id(row.source_id) ?? sourceId ?? null,
+    sourceType: row.source_type ?? row.source?.type ?? null,
     source: typeof row.source_name === "string" ? row.source_name : "",
     status: row.status,
     state: row.state,

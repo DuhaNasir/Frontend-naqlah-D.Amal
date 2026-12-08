@@ -33,7 +33,8 @@ export function markCvUpload(studentId, status, storage = browserStorage) {
 export function canUploadFirstCv(status, candidates) {
   // An empty candidate list alone cannot prove that no CV exists.
   return status === "registered" && Array.isArray(candidates) &&
-    !candidates.some(({ state, sourceId }) => state === "extracted" || sourceId);
+    !candidates.some(({ sourceType, state }) => sourceType === "cv" ||
+      (sourceType == null && state === "extracted"));
 }
 
 export async function claimFirstCvUpload(studentId, candidates, signal) {

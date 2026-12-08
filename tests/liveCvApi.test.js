@@ -141,6 +141,13 @@ test("the CV guard requires fresh registration proof and blocks existing or unce
   assert.equal(canUploadFirstCv(current("1", storageFactory()), []), false);
   assert.equal(canUploadFirstCv(current("1"), undefined), false);
   assert.equal(canUploadFirstCv(current("1"), [{ state: "extracted" }]), false);
+  assert.equal(canUploadFirstCv(current("1"), [{ sourceType: "cv", state: "confirmed", sourceId: "4" }]), false);
+  assert.equal(canUploadFirstCv(current("1"), [{ sourceType: "practical_work", state: "confirmed", sourceId: "5" }]), true);
+  assert.equal(canUploadFirstCv(current("1"), [
+    { sourceType: "practical_work", state: "confirmed", sourceId: "5" },
+    { sourceType: "cv", state: "rejected", sourceId: "4" },
+  ]), false);
+  assert.equal(canUploadFirstCv("unknown", []), false);
   markCvUpload("1", "attempted", storage);
   assert.equal(canUploadFirstCv(current("1"), []), false);
   markCvUpload("1", null, storage);
