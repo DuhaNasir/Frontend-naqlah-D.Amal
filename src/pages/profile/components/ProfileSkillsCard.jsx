@@ -8,15 +8,19 @@ import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { canonicalSkill, manualSkillSource, skillKey } from "../../auth/services/demoExtraction.js";
 import { createProfileSkillDraft, getProfileSkillChanges } from "../services/profileSkillDraft.js";
+import { mockAuthEnabled } from "../../auth/services/authMode.js";
 import AddSkillForm from "../../auth/components/AddSkillForm.jsx";
 import "./profile-skills.css";
 
 export default function ProfileSkillsCard() {
-  const { state, patch } = useNaqlah();
+  const { state, patch, confirmedSkills } = useNaqlah();
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState([]);
+  const confirmed = mockAuthEnabled
+    ? state.confirmed.map((name) => ({ id: skillKey(name), name }))
+    : confirmedSkills.data ?? [];
 
   const open = () => {
     setDraft(createProfileSkillDraft(state));
@@ -62,32 +66,41 @@ export default function ProfileSkillsCard() {
         <div className="flex flex-wrap items-center gap-2">
           <h3 id="profile-skills-title">المهارات</h3>
           <Badge color="teal" icon="check">
-            {state.confirmed.length}
+            {confirmed.length}
           </Badge>
         </div>
-        <button
-          type="button"
-          className="icon-btn profile-edit-control"
-          aria-label="تعديل المهارات"
-          onClick={open}
-        >
-          <Icon name="edit" size={18} />
-        </button>
+        {mockAuthEnabled && (
+          <button
+            type="button"
+            className="icon-btn profile-edit-control"
+            aria-label="تعديل المهارات"
+            onClick={open}
+          >
+            <Icon name="edit" size={18} />
+          </button>
+        )}
       </div>
       <p className="small profile-skill-description">
         راجعتها وأكدتها بنفسك؛ تدخل في حساب التطابق والفجوة.
       </p>
-      {state.confirmed.length
+      {!mockAuthEnabled && confirmedSkills.isError && (
+        <div className="small" role="alert">
+          تعذّر تحميل المهارات المؤكدة.
+          <Button small variant="secondary" onClick={() => void confirmedSkills.refetch()}>إعادة المحاولة</Button>
+        </div>
+      )}
+      {!mockAuthEnabled && confirmedSkills.isPending && <p role="status" className="small">جاري تحميل المهارات المؤكدة…</p>}
+      {confirmed.length
         ? (
             <ul className="chips profile-skill-tags !gap-2">
-              {state.confirmed.map((name) => (
-                <li key={skillKey(name)} className="min-w-0 max-w-full">
+              {confirmed.map(({ id, name }) => (
+                <li key={id} className="min-w-0 max-w-full">
                   <SkillItem name={name} showStatusLabel={false} />
                 </li>
               ))}
             </ul>
           )
-        : <p className="small">لا توجد مهارات مؤكدة حتى الآن.</p>}
+        : (mockAuthEnabled || confirmedSkills.isSuccess) && <p className="small">لا توجد مهارات مؤكدة حتى الآن.</p>}
       <Modal
         title="تعديل المهارات"
         open={editing}
