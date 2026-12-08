@@ -14,11 +14,28 @@ export function getFrontendPathId(pathId) {
 }
 
 export function getBackendPathId(frontendId) {
+  if (frontendId === "software-engineering") {
+    return 1;
+  }
+
   const entry = Object.entries(PATH_IDS).find(
     ([, id]) => id === frontendId
   );
 
-  return entry ? Number(entry[0]) : null;
+  if (entry) return Number(entry[0]);
+
+  if (
+    typeof frontendId === "string" &&
+    /^live-[1-9]\d*$/.test(frontendId)
+  ) {
+    const pathId = Number(frontendId.slice(5));
+
+    return Number.isSafeInteger(pathId)
+      ? pathId
+      : null;
+  }
+
+  return null;
 }
 
 export function mapCareer(career) {
@@ -56,4 +73,32 @@ export function mapCareerMatches(data) {
     confirmedSkillCount: data.confirmed_skill_count,
     selectedPathId: data.selected_path_id,
   };
+}
+
+
+export function mapCareerGap(gap) {
+  if (!gap) return null;
+
+  const skillNames = (skills) =>
+    (skills ?? []).map((skill) => skill.skill_name);
+
+  if (gap.state === "conventional") {
+    return {
+      state: "conventional",
+      required: skillNames(gap.required),
+      matched: skillNames(gap.matched),
+      missing: skillNames(gap.missing),
+    };
+  }
+
+  if (gap.state === "foundational") {
+    return {
+      state: "foundational",
+      foundationalSkills: skillNames(
+        gap.foundational_skills
+      ),
+    };
+  }
+
+  return null;
 }

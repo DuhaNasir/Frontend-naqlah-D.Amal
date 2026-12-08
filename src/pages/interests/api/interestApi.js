@@ -1,21 +1,14 @@
-import { apiRequest } from "../../../shared/api/apiClient.js";
-
-export function getInterestQuestions(token) {
-  return apiRequest("/api/interest-questions", {
-    token,
-  });
+export function getInterestQuestions(apiRequest, signal) {
+  return apiRequest("/api/interest-questions", { signal });
 }
 
-export function getInterestAnswers(token) {
-  return apiRequest("/api/interest-answers", {
-    token,
-  });
+export function getInterestAnswers(apiRequest, signal) {
+  return apiRequest("/api/interest-answers", { signal });
 }
 
-export function saveInterestAnswers(token, answers, final = false) {
+export function saveInterestAnswers(apiRequest, answers, final = false) {
   return apiRequest("/api/interest-answers", {
     method: "PUT",
-    token,
     body: {
       final,
       answers,

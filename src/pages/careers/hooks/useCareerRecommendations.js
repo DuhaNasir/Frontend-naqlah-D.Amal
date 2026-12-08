@@ -1,77 +1,64 @@
-import { useEffect, useState } from "react";
-import { getAuthToken } from "../../../shared/api/authToken.js";
+
+import { useQuery } from "@tanstack/react-query";
+import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { getCareerMatches } from "../api/careerApi.js";
 import { mapCareerMatches } from "../services/careerMapper.js";
 
 export default function useCareerRecommendations(enabled = true) {
-  const [careers, setCareers] = useState([]);
-  const [mode, setMode] = useState("");
-  const [confirmedSkillCount, setConfirmedSkillCount] = useState(0);
-  const [selectedPathId, setSelectedPathId] = useState(null);
+  const { apiRequest, studentQueryKey } = useNaqlah();
 
-  const [loading, setLoading] = useState(true);
-  const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
+  const canFetch = Boolean(
+    enabled && apiRequest && studentQueryKey
+  );
 
-  useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      setLoaded(false);
-      return;
-    }
+  const query = useQuery({
+    queryKey: [
+      ...(studentQueryKey ?? ["inactive"]),
+      "career-matches",
+    ],
 
-    let active = true;
+    enabled: canFetch,
 
-    async function loadRecommendations() {
-      setLoading(true);
-      setLoaded(false);
-      setError("");
+    queryFn: async ({ signal }) => {
+      const response = await getCareerMatches(
+        apiRequest,
+        signal
+      );
 
-      try {
-        const token = getAuthToken();
+      return mapCareerMatches(response);
+    },
 
-        if (!token) {
-          throw new Error("يرجى تسجيل الدخول أولًا.");
-        }
+    retry: (count, error) =>
+      count === 0 &&
+      (
+        error.code === "network" ||
+        error.status >= 500
+      ),
 
-        const response = await getCareerMatches(token);
-        const data = mapCareerMatches(response);
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
 
-        if (!active) return;
-
-        setCareers(data.careers);
-        setMode(data.mode);
-        setConfirmedSkillCount(data.confirmedSkillCount);
-        setSelectedPathId(data.selectedPathId);
-        setLoaded(true);
-
-      } catch (err) {
-        if (active) {
-          setError(err.message || "تعذر تحميل التوصيات.");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadRecommendations();
-
-    return () => {
-      active = false;
-    };
-  }, [enabled, reload]);
+  const data = canFetch ? query.data : undefined;
 
   return {
-    careers,
-    mode,
-    confirmedSkillCount,
-    selectedPathId,
-    loading,
-    loaded,
-    error,
-    retry: () => setReload((value) => value + 1),
+    careers: data?.careers ?? [],
+    mode: data?.mode ?? "",
+    confirmedSkillCount: data?.confirmedSkillCount ?? 0,
+    selectedPathId: data?.selectedPathId ?? null,
+
+    loading: enabled && (
+      !canFetch || query.isPending || query.isFetching
+    ),
+
+    loaded: canFetch && query.isSuccess,
+
+    error: canFetch && query.isError
+      ? "تعذر تحميل التوصيات. حاول مرة أخرى."
+      : "",
+
+    retry: () => {
+      if (canFetch) query.refetch();
+    },
   };
 }

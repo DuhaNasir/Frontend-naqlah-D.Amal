@@ -1,3 +1,11 @@
+import { mockAuthEnabled } from "../auth/services/authMode.js";
+import {
+  questionnaireReady,
+  rankCareers,
+  rankingMode,
+  skillMatch,
+  interestMatch,
+} from "./services/careerMatching.js";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert, Spin } from "antd";
@@ -15,26 +23,39 @@ export default function CareersPage() {
   const navigate = useNavigate();
   const results = useRef(null);
 
-  const ready = state.interestSubmitted === true;
-
+const ready = mockAuthEnabled
+  ? questionnaireReady(state)
+  : state.interestSubmitted === true;
   const show =
     !state.logged ||
     state.pathMode === "direct" ||
     (state.pathMode === "interest" && ready);
 
-  const {
-    careers,
-    mode,
-    loading,
-    loaded,
-    error,
-    retry,
-  } = useCareerRecommendations(state.logged && show);
+const live = useCareerRecommendations(
+  !mockAuthEnabled && state.logged && show
+);
 
-  const displayedCareers = state.logged
-    ? careers
-    : careerPaths;
+const mode = mockAuthEnabled
+  ? rankingMode(state)
+  : live.mode;
 
+const loading = !mockAuthEnabled && live.loading;
+
+const loaded = mockAuthEnabled || live.loaded;
+
+const error = mockAuthEnabled ? "" : live.error;
+
+const retry = live.retry;
+
+const displayedCareers = !state.logged
+  ? careerPaths
+  : mockAuthEnabled
+    ? rankCareers(state).map((career) => ({
+        ...career,
+        skillMatch: skillMatch(career, state.confirmed),
+        interestMatch: interestMatch(career, state),
+      }))
+    : live.careers;
   useEffect(() => {
     if (state.pathMode === "direct") {
       results.current?.scrollIntoView({

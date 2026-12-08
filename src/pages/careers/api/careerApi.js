@@ -1,35 +1,24 @@
-import { apiRequest } from "../../../shared/api/apiClient.js";
-
-export function getCareerMatches(token) {
-  return apiRequest("/api/career-matches", {
-    token,
-  });
+export function getCareerMatches(apiRequest, signal) {
+  return apiRequest("/api/career-matches", { signal });
 }
 
-export function getCareerPaths(token) {
-  return apiRequest("/api/career-paths", {
-    token,
-  });
+export function getCareerPaths(apiRequest, signal) {
+  return apiRequest("/api/career-paths", { signal });
 }
 
-export function getCareerDetails(token, pathId) {
-  return apiRequest(`/api/career-paths/${pathId}`, {
-    token,
-  });
+export function getCareerDetails(apiRequest, pathId, signal) {
+  return apiRequest(`/api/career-paths/${pathId}`, { signal });
 }
 
-export function saveCareerSelection(token, pathId) {
+export function saveCareerSelection(apiRequest, pathId) {
   return apiRequest("/api/career-selection", {
     method: "PUT",
-    token,
     body: {
       path_id: pathId,
     },
   });
 }
 
-export function getCareerSelection(token) {
-  return apiRequest("/api/career-selection", {
-    token,
-  });
+export function getCareerSelection(apiRequest, signal) {
+  return apiRequest("/api/career-selection", { signal });
 }
