@@ -38,9 +38,10 @@ function Upload({ onClose }) {
 
 function Review({ extraction, onClose }) {
   const { message } = App.useApp();
+  const candidateIds = extraction?.candidateIds ?? extraction?.candidates?.map(({ id }) => id) ?? [];
   const review = useLiveSkillReview({
     sourceId: extraction?.sourceId,
-    candidateIds: extraction?.candidates.map(({ id }) => id),
+    candidateIds,
     onComplete: ({ saved }) => {
       message[saved ? "success" : "info"](saved
         ? "تم حفظ المهارات بنجاح."
