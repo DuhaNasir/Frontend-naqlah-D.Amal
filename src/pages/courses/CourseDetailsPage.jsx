@@ -1,140 +1,18 @@
-import { App } from "antd";
-import { useParams } from "react-router-dom";
-import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
-import {
-  activityRoute,
-  getCourse,
-  prerequisite,
-} from "../roadmap/services/roadmapService.js";
-import { getCareer } from "../careers/services/careerCatalog.js";
-import PageHeader from "../../shared/components/PageHeader.jsx";
-import Button from "../../shared/components/Button.jsx";
-import Badge from "../../shared/components/Badge.jsx";
-import Notice from "../../shared/components/Notice.jsx";
-import Icon from "../../shared/components/Icon.jsx";
-import ErrorState from "../../shared/components/ErrorState.jsx";
-
-export default function CourseDetailsPage() {
-  const { id } = useParams();
-  const { state, patch } = useNaqlah();
-  const { message } = App.useApp();
-  const course = getCourse(id);
-  if (!course) return <ErrorState title="الدورة غير موجودة." />;
-  const completed = state.completed[course.lessonId];
-  const previous = !completed && prerequisite(course.lessonId, state);
-  const complete = () => {
-    patch((prior) => ({
-      completed: {
-        ...prior.completed,
-        [course.lessonId]: {
-          title: course.skill,
-          pathName: getCareer(prior.path)?.name || course.path.name,
-          skills: [course.skill],
-        },
-      },
-      covered: [...new Set([...prior.covered, course.skill])],
-    }));
-    message.success("حُفظ إنجازك. المهارة لم تُؤكد تلقائيًا.");
-  };
-  return (
-    <>
-      <PageHeader
-        title={`تعلّم ${course.skill}`}
-        subtitle="نشاط توضيحي من خارطة التعلم"
-        action={
-          <Button to="/roadmap" variant="secondary" icon="route">
-            الرجوع للخطة
-          </Button>
-        }
-      />
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] items-start">
-        <section className="card">
-          <div className="row">
-            <span className="float-icon">
-              <Icon name="book" size={24} />
-            </span>
-            <Badge color={completed ? "teal" : "blue"}>
-              {completed ? "مكتمل ومحفوظ" : "مفاهيم + تمارين"}
-            </Badge>
-          </div>
-          <h2 className="mt24">ما الذي ستركز عليه؟</h2>
-          <p className="mt16">
-            تعرّف على مفاهيم {course.skill}، ثم نفّذ تمارين صغيرة للتأكد من
-            فهمها.
-          </p>
-          <div className="card soft mt24">
-            <h3>جرّب تطبيقًا صغيرًا</h3>
-            <p className="small mt8">
-              استخدم {course.skill} في مثال بسيط، واشرح الخطوات التي نفذتها. بعد
-              الانتهاء، أضف تطبيقك ضمن «الأعمال التطبيقية» مع المفاهيم التي
-              استخدمتها.
-            </p>
-          </div>
-          <Notice tone="neutral" className="mt24">
-            إكمال التعلم يسجّل المفهوم ضمن ما درسته. تأكيد المهارة خطوة منفصلة
-            بعد التطبيق والمراجعة.
-          </Notice>
-          {!state.started ? (
-            <Notice className="mt24">
-              اختر مسارك أولًا لتتابع هذا النشاط ضمن خطة.
-              <div className="mt16">
-                <Button to="/careers" small>
-                  اختيار المسار
-                </Button>
-              </div>
-            </Notice>
-          ) : previous ? (
-            <Notice icon="lock" className="mt24">
-              أكمل {previous.title} أولًا، ثم عد إلى هذا النشاط.
-              <div className="mt16">
-                <Button to={activityRoute(previous)} small>
-                  عرض الخطوة السابقة
-                </Button>
-              </div>
-            </Notice>
-          ) : (
-            <div className="actions">
-              <Button
-                to={`/projects?course=${course.id}`}
-                variant="secondary"
-                icon="plus"
-              >
-                إضافة تطبيق عملي
-              </Button>
-              {completed ? (
-                <Badge color="teal" icon="check">
-                  مكتمل ومحفوظ
-                </Badge>
-              ) : (
-                <Button onClick={complete} icon="check">
-                  إكمال نشاط التعلم
-                </Button>
-              )}
-            </div>
-          )}
-        </section>
-        <aside className="card">
-          <h3>بعد التعلم، جرّب.</h3>
-          <p className="small mt16">
-            صف ما طبّقته في مشروع أو لاب أو واجب. المهارات التي تراجعها وتؤكدها
-            هي التي تؤثر على تطابق المسار.
-          </p>
-          <div className="mt24">
-            <Button
-              to={`/projects?course=${course.id}`}
-              variant="light"
-              icon="briefcase"
-            >
-              الذهاب للأعمال التطبيقية
-            </Button>
-          </div>
-          <div className="divider" />
-          <p className="small">
-            محتوى النشاط هنا مثال لتقييم واجهات التعلم، وليس دورة مقدمة من جهة
-            تدريبية.
-          </p>
-        </aside>
-      </div>
-    </>
-  );
+import {mockAuthEnabled} from "../auth/services/authMode.js";
+import {LiveSkill} from "../roadmap/services/LivePages.jsx";
+import {useState} from 'react';
+import {Input} from 'antd';
+import {useParams} from 'react-router-dom';
+import {useNaqlah} from '../../shared/context/NaqlahContext.jsx';
+import PageHeader from '../../shared/components/PageHeader.jsx';
+import Button from '../../shared/components/Button.jsx';
+import Notice from '../../shared/components/Notice.jsx';
+import {mockRoadmap,roadmapView,isAvailable} from '../roadmap/services/roadmapService.js';
+function MockCourseDetailsPage(){
+ const {id}=useParams();const {state}=useNaqlah();const view=roadmapView(mockRoadmap(state));const item=view.items.find(i=>String(i.item_id)===id);const [description,setDescription]=useState('');
+ if(!item||!isAvailable(item,view))return <><PageHeader title="المهارة غير متاحة"/><Button to="/roadmap">العودة للخارطة</Button></>;
+ const resource=item.resources[0],project=item.suggestedProject;
+ return <><PageHeader title={item.title} subtitle="تفاصيل المهارة · MOCK" action={<Button to="/roadmap" variant="secondary">العودة للخارطة</Button>}/><div className="grid gap-6 lg:grid-cols-2 items-start"><section className="card"><h2>مفاهيم المهارة</h2><ul className="grid gap-4 mt-4">{[...item.concepts].sort((a,b)=>a.order-b.order).map(c=><li key={c.order}>{c.conceptName}</li>)}</ul></section><section className="card"><h2>المصدر التعليمي</h2>{resource?<a href={resource.url} target="_blank" rel="noreferrer">{resource.title}</a>:<Notice tone="neutral">المصدر التعليمي ينتظر بيانات Gemini.</Notice>}</section></div><section className="card mt-6"><h2>{project.title}</h2><p className="mt-4">{project.description}</p><p className="mt-4">المفاهيم المطلوبة: {project.requiredConcepts.join('، ')}</p><label htmlFor="project-description" className="block mt-4">وصف التنفيذ ومقتطف يوضح تطبيق المفاهيم (بدون بيانات شخصية أو مفاتيح)</label><Input.TextArea key={id} id="project-description" rows={6} value={description} onChange={e=>setDescription(e.target.value)}/><div className="mt-4"><Button disabled>إرسال للتقييم</Button></div><Notice tone="neutral">التسليم معطل في المعاينة حتى التحقق من الربط الفعلي.</Notice></section></>;
 }
+
+export default function CourseDetailsPage() {return !mockAuthEnabled ? <LiveSkill/> : <><MockCourseDetailsPage/></>; }

@@ -3,7 +3,7 @@ import { App } from "antd";
 import { useSearchParams } from "react-router-dom";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { getCareer } from "../../careers/services/careerCatalog.js";
-import { getCourse, prerequisite } from "../../roadmap/services/roadmapService.js";
+import { getCourse } from "../../roadmap/services/roadmapService.js";
 import { createWork, deleteWork, editWork, recordWork } from "../services/workService.js";
 
 const saveMessageKey = "practical-work-save";
@@ -19,7 +19,7 @@ export function usePracticalWork() {
     ? `مشروع تطبيقي في ${career.name}`
     : undefined;
   const suggestedTitle = projectTitle ?? (course ? `تطبيق على ${course.skill}` : undefined);
-  const linkedProject = Boolean(projectTitle && !prerequisite(activity, state));
+  const linkedProject = false; // Roadmap projects are evaluated on the skill page.
   const suggestedDetails = { title: suggestedTitle, linkActivity: linkedProject };
   const [editor, setEditor] = useState(() => suggestedTitle ? { mode: "add" } : null);
   const editing = editor?.mode === "edit" ? editor.work : undefined;

@@ -1,3 +1,5 @@
+import {mockAuthEnabled} from "../auth/services/authMode.js";
+import {LiveDashboard} from "../roadmap/services/LivePages.jsx";
 import { Progress } from "antd";
 import { Link } from "react-router-dom";
 import { useNaqlah } from "../../shared/context/NaqlahContext.jsx";
@@ -15,16 +17,19 @@ import {
 } from "../careers/services/careerMatching.js";
 import {
   activityRoute,
-  nextLesson,
-  roadmapProgress,
 } from "../roadmap/services/roadmapService.js";
 
-export default function DashboardPage() {
+import { mockDashboard } from "./services/dashboardService.js";
+
+function MockDashboardPage() {
   const { state } = useNaqlah();
   const career = getCareer(state.path);
-  const progress = roadmapProgress(state);
-  const next = nextLesson(state);
-  const completed = Object.values(state.completed);
+  const summary = mockDashboard(state);
+  const progress = {percent: summary.progress?.progress_percent ?? null};
+  const next = summary.next_activity;
+  const destination = summary.state === "new" ? "/profile" : summary.state === "incomplete" ? "/careers" : "/roadmap";
+  const actionLabel = summary.state === "new" ? "بدء الملف الشخصي" : summary.state === "incomplete" ? "اختيار المسار" : summary.state === "chosen" ? "إنشاء خارطة" : "متابعة خارطة التعلم";
+  const completed = Object.values(state.completed); // Legacy local history, not server progress.
   return (
     <>
       <PageHeader
@@ -51,15 +56,15 @@ export default function DashboardPage() {
           ],
           [
             "تقدم الخطة",
-            `${progress.percent}%`,
-            `${progress.done} من ${progress.total} أنشطة مكتملة`,
+            progress.percent === null ? "غير محسوب" : `${progress.percent}%`,
+            progress.percent === null ? "لا توجد نسبة متاحة" : "معاينة الخطة · MOCK",
             "route",
             "blue",
           ],
           [
             "سجل الإنجاز",
             String(completed.length).padStart(2, "0"),
-            "أنشطة محفوظة عبر مساراتك",
+            "سجل محلي سابق · MOCK",
             "book",
             "purple",
           ],
@@ -89,10 +94,10 @@ export default function DashboardPage() {
                 : "أضف مهاراتك واختر مسارًا لبناء خطة واضحة."}
             </p>
             <Button
-              to={career ? "/roadmap" : "/onboarding/cv"}
+              to={destination}
               variant="secondary"
             >
-              {career ? "متابعة خارطة التعلم" : "بدء ملف المهارات"}
+              {actionLabel}
             </Button>
           </section>
           <section className="card mt24">
@@ -115,10 +120,7 @@ export default function DashboardPage() {
               </span>
               <div>
                 <h3>
-                  {next?.title ||
-                    (career
-                      ? "أتممت أنشطة خطتك الحالية"
-                      : "أضف مهاراتك التقنية")}
+                  {next?.title || (summary.state === "active" ? "لا يوجد نشاط تالٍ" : actionLabel)}
                 </h3>
                 <p>
                   {next
@@ -129,20 +131,14 @@ export default function DashboardPage() {
                 </p>
               </div>
               <Button
-                to={
-                  next
-                    ? activityRoute(next)
-                    : career
-                      ? "/profile"
-                      : "/onboarding/cv"
-                }
+                to={next ? activityRoute(next) : summary.state === "active" ? "/profile" : destination}
                 variant="ghost"
                 small
               >
-                {next ? "متابعة" : career ? "مراجعة الملف" : "ابدأ الآن"}
+                {next ? "متابعة" : summary.state === "active" ? "مراجعة الملف" : actionLabel}
               </Button>
             </div>
-            <div className="progress-info mt24">
+            {progress.percent !== null && <><div className="progress-info mt24">
               <span>تقدم الخطة الحالية</span>
               <span className="ltr">{progress.percent}%</span>
             </div>
@@ -150,8 +146,9 @@ export default function DashboardPage() {
               percent={progress.percent}
               showInfo={false}
               strokeColor="var(--teal)"
-            />
+            /></>}
           </section>
+          {summary.suggested_project && <section className="card mt24"><h2>المشروع المقترح · MOCK</h2><h3>{summary.suggested_project.title}</h3><p>{summary.suggested_project.description}</p><p>{summary.suggested_project.requiredConcepts.join("، ")}</p><Button to={activityRoute(next)} variant="secondary">تفاصيل المهارة</Button></section>}
           <div className="quick-links">
             <Link className="quick-link" to="/projects">
               <span className="float-icon">
@@ -264,3 +261,5 @@ export default function DashboardPage() {
     </>
   );
 }
+
+export default function DashboardPage() {return !mockAuthEnabled ? <LiveDashboard/> : <><MockDashboardPage/></>; }
