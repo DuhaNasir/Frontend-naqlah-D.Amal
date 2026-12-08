@@ -6,6 +6,7 @@ export default function SkillExtractionPanel({
   selected = [],
   onChange,
   checkboxAtEnd = false,
+  disabled = false,
   hiddenSource,
   status = "candidate",
   empty = "لا توجد مهارات في هذه المجموعة.",
@@ -31,10 +32,11 @@ export default function SkillExtractionPanel({
   return (
     <div className="skill-list">
       {skills.map((skill) => {
-        const checked = selected.includes(skill.name);
+        const id = skill.id ?? skill.name;
+        const checked = selected.includes(id);
         return (
           <div
-            key={skill.name}
+            key={id}
             className={`skill-review ${checked ? "checked" : ""}`}
             dir={checkboxAtEnd ? "ltr" : undefined}
           >
@@ -43,7 +45,8 @@ export default function SkillExtractionPanel({
             ) : (
               <Checkbox
                 checked={checked}
-                onChange={(event) => onChange(skill.name, event.target.checked)}
+                disabled={disabled}
+                onChange={(event) => onChange(id, event.target.checked)}
               >
                 <span className="name">{skill.name}</span>
               </Checkbox>
@@ -61,7 +64,8 @@ export default function SkillExtractionPanel({
                 className="skill-review-checkbox"
                 aria-label={`تأكيد المهارة: ${skill.name}`}
                 checked={checked}
-                onChange={(event) => onChange(skill.name, event.target.checked)}
+                disabled={disabled}
+                onChange={(event) => onChange(id, event.target.checked)}
               />
             )}
           </div>
