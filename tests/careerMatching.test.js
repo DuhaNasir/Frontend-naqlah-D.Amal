@@ -13,6 +13,9 @@ import {
   roadmapStages,
 } from "../src/pages/roadmap/services/roadmapService.js";
 
+const career = (id) =>
+  careerPaths.find((path) => path.id === id);
+
 const state = () => ({
   confirmed: [],
   covered: [],
@@ -22,79 +25,86 @@ const state = () => ({
   started: true,
   completed: {},
 });
+
 const answers = {
   "web-1": 1,
   "web-2": 1,
-
-  "data-science-1": 5,
-  "data-science-2": 5,
-
-  "database-1": 4,
-  "database-2": 4,
-
-  "devops-1": 3,
-  "devops-2": 3,
-
-  "security-1": 3,
-  "security-2": 3,
-
-  "data-engineering-1": 4,
-  "data-engineering-2": 4,
-
-  "blockchain-1": 0,
-  "blockchain-2": 0,
+  "mobile-1": 3,
+  "mobile-2": 3,
+  "security-1": 4,
+  "security-2": 4,
+  "ai-ml-1": 5,
+  "ai-ml-2": 5,
+  "network-1": 0,
+  "network-2": 0,
+  "data-analysis-1": 2,
+  "data-analysis-2": 2,
 };
 
 test("confirmed skills take precedence even when another career has greater interest match", () => {
   const current = {
     ...state(),
-    confirmed: ["React", "JavaScript"],
+    confirmed: ["HTML", "JavaScript"],
     interests: answers,
     interestSubmitted: true,
   };
+
   assert.equal(rankCareers(current)[0].id, "web");
-  assert.equal(skillMatch(careerPaths[0], current.confirmed), 33);
-  assert.equal(interestMatch(careerPaths[1], current), 100);
+  assert.equal(skillMatch(career("web"), current.confirmed), 29);
+  assert.equal(interestMatch(career("ai-ml"), current), 100);
 });
+
 test("course-only concepts do not create skill scores or a computed gap", () => {
   const current = {
     ...state(),
-    covered: ["React", "JavaScript"],
+    covered: ["HTML", "JavaScript"],
     interests: answers,
     interestSubmitted: true,
   };
-  assert.equal(rankCareers(current)[0].id, "data-science");
-  assert.equal(skillMatch(careerPaths[0], current.confirmed), null);
-  assert.equal(skillGap(careerPaths[0], current.confirmed), null);
+
+  assert.equal(rankCareers(current)[0].id, "ai-ml");
+  assert.equal(skillMatch(career("web"), current.confirmed), null);
+  assert.equal(skillGap(career("web"), current.confirmed), null);
 });
+
 test("all questions are required; unknown answers are excluded rather than scored zero", () => {
-assert.equal(questionnaireComplete({ "web-1": 5 }), false);
+  assert.equal(questionnaireComplete({ "web-1": 5 }), false);
   assert.equal(questionnaireComplete(answers), true);
+
+  const current = {
+    ...state(),
+    interests: answers,
+    interestSubmitted: true,
+  };
+
+  assert.equal(interestMatch(career("network"), current), null);
+  assert.equal(interestMatch(career("web"), current), 0);
+
   assert.equal(
-    interestMatch(careerPaths[6], {
+    interestMatch(career("ai-ml"), {
       ...state(),
       interests: answers,
-      interestSubmitted: true,
     }),
     null,
   );
-  assert.equal(
-    interestMatch(careerPaths[0], {
-      ...state(),
-      interests: answers,
-      interestSubmitted: true,
-    }),
-    0,
-  );
-  assert.equal(
-    interestMatch(careerPaths[1], { ...state(), interests: answers }),
-    null,
-  );
+
+  assert.equal(rankCareers(current).at(-1).id, "network");
 });
+
 test("review candidates and duplicate skills cannot inflate a confirmed match", () => {
-  assert.equal(skillMatch(careerPaths[0], ["React", "React"]), 17);
-  assert.deepEqual(skillGap(careerPaths[0], ["React"]).matched, ["React"]);
+  const current = {
+    ...state(),
+    confirmed: ["HTML", "HTML"],
+    candidates: ["CSS"],
+  };
+
+  assert.equal(skillMatch(career("web"), current.confirmed), 14);
+  assert.deepEqual(
+    skillGap(career("web"), current.confirmed).matched,
+    ["HTML"],
+  );
 });
+
 test("path changes preserve completion records and shared completed prerequisites", () => {
   const completed = {
     "concept:Git": {
@@ -103,33 +113,42 @@ test("path changes preserve completion records and shared completed prerequisite
       skills: ["Git"],
     },
   };
+
   const current = { ...state(), path: "devops", completed };
   roadmapStages(current);
+
   assert.equal(current.completed, completed);
   assert.equal(current.completed["concept:Git"].title, "Git");
+
   assert.equal(
     prerequisite("concept:Docker", {
       ...current,
-      completed: { ...completed, "concept:Linux": { title: "Linux" } },
+      completed: {
+        ...completed,
+        "concept:Linux": { title: "Linux" },
+      },
     }),
     undefined,
   );
 });
+
 test("synthetic web student has expected skill match and gap", () => {
-  const confirmed = ["React", "JavaScript"];
+  const confirmed = ["HTML", "JavaScript"];
 
-  assert.equal(skillMatch(careerPaths[0], confirmed), 33);
+  assert.equal(skillMatch(career("web"), confirmed), 29);
 
-  const gap = skillGap(careerPaths[0], confirmed);
+  const gap = skillGap(career("web"), confirmed);
 
-  assert.deepEqual(gap.matched, ["JavaScript", "React"]);
+  assert.deepEqual(gap.matched, ["HTML", "JavaScript"]);
   assert.deepEqual(gap.missing, [
-    "HTML",
     "CSS",
-    "Git",
-    "REST APIs",
+    "Testing",
+    "Responsive Design",
+    "Accessibility",
+    "Cross-browser Compatibility",
   ]);
 });
+
 test("synthetic student has expected interest match scores", () => {
   const current = {
     ...state(),
@@ -137,10 +156,14 @@ test("synthetic student has expected interest match scores", () => {
     interestSubmitted: true,
   };
 
-  assert.equal(interestMatch(careerPaths[0], current), 0);
-  assert.equal(interestMatch(careerPaths[1], current), 100);
-  assert.equal(interestMatch(careerPaths[2], current), 75);
+  assert.equal(interestMatch(career("web"), current), 0);
+  assert.equal(interestMatch(career("mobile"), current), 50);
+  assert.equal(interestMatch(career("security"), current), 75);
+  assert.equal(interestMatch(career("ai-ml"), current), 100);
+  assert.equal(interestMatch(career("network"), current), null);
+  assert.equal(interestMatch(career("data-analysis"), current), 25);
 });
+
 test("unknown answer is excluded from interest average", () => {
   const current = {
     ...state(),
@@ -152,8 +175,9 @@ test("unknown answer is excluded from interest average", () => {
     interestSubmitted: true,
   };
 
-  assert.equal(interestMatch(careerPaths[0], current), 100);
+  assert.equal(interestMatch(career("web"), current), 100);
 });
+
 test("student without confirmed skills is ranked by interest", () => {
   const current = {
     ...state(),
@@ -162,26 +186,35 @@ test("student without confirmed skills is ranked by interest", () => {
     interestSubmitted: true,
   };
 
-  assert.equal(skillMatch(careerPaths[0], current.confirmed), null);
-  assert.equal(skillGap(careerPaths[0], current.confirmed), null);
-  assert.equal(rankCareers(current)[0].id, "data-science");
+  assert.equal(skillMatch(career("web"), current.confirmed), null);
+  assert.equal(skillGap(career("web"), current.confirmed), null);
+  assert.equal(rankCareers(current)[0].id, "ai-ml");
 });
+
 test("shared skill contributes to every relevant career", () => {
-  const confirmed = ["SQL"];
+  const confirmed = ["Testing"];
 
-  assert.equal(skillMatch(careerPaths[1], confirmed), 17);
-  assert.equal(skillMatch(careerPaths[2], confirmed), 17);
+  assert.equal(skillMatch(career("web"), confirmed), 14);
+  assert.equal(skillMatch(career("mobile"), confirmed), 25);
 
-  assert.deepEqual(skillGap(careerPaths[1], confirmed).matched, ["SQL"]);
-  assert.deepEqual(skillGap(careerPaths[2], confirmed).matched, ["SQL"]);
+  assert.deepEqual(
+    skillGap(career("web"), confirmed).matched,
+    ["Testing"],
+  );
+
+  assert.deepEqual(
+    skillGap(career("mobile"), confirmed).matched,
+    ["Testing"],
+  );
 });
+
 test("student with all required skills has full match and no gap", () => {
-  const confirmed = [...careerPaths[0].skills];
+  const confirmed = [...career("web").skills];
 
-  assert.equal(skillMatch(careerPaths[0], confirmed), 100);
+  assert.equal(skillMatch(career("web"), confirmed), 100);
 
-  const gap = skillGap(careerPaths[0], confirmed);
+  const gap = skillGap(career("web"), confirmed);
 
-  assert.deepEqual(gap.matched, careerPaths[0].skills);
+  assert.deepEqual(gap.matched, career("web").skills);
   assert.deepEqual(gap.missing, []);
 });

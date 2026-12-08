@@ -1,3 +1,7 @@
+import { mockAuthEnabled } from "../auth/services/authMode.js";
+import useLiveCareerDetails from "./hooks/useLiveCareerDetails.js";
+import { mapCareerGap } from "./services/careerMapper.js";
+import { Alert, Spin } from "antd";
 import { App, Progress } from "antd";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { getCareer } from "./services/careerCatalog.js";
@@ -22,36 +26,160 @@ export default function CareerDetailsPage() {
   const { state, patch } = useNaqlah();
   const { modal, message } = App.useApp();
   const navigate = useNavigate();
-  const career = getCareer(id === "software-engineering" ? "web" : id);
-  if (!career) return <ErrorState title="المسار غير موجود." />;
+
+const isLive = !mockAuthEnabled && state.logged;
+
+const ready = mockAuthEnabled
+  ? questionnaireReady(state)
+  : state.interestSubmitted === true;
+
+const canOpen =
+  !state.logged ||
+  state.pathMode === "direct" ||
+  (state.pathMode === "interest" && ready);
+
+const live = useLiveCareerDetails(
+  id,
+  isLive && canOpen
+);
+
+const career = isLive
+  ? live.career
+  : getCareer(
+      id === "software-engineering" ? "web" : id
+    );
+
+if (!canOpen) {
+  return <Navigate to="/careers" replace />;
+}
+
+if (isLive && live.invalidPath) {
+  return <ErrorState title="المسار غير موجود." />;
+}
+
+if (isLive && live.loading) {
+  return (
+    <div style={{ textAlign: "center", padding: 40 }}>
+      <Spin />
+      <p className="mt16">
+        جاري تحميل تفاصيل المسار...
+      </p>
+    </div>
+  );
+}
+
+if (isLive && live.error) {
+  return (
+    <div className="public-container">
+      <Alert
+        type="error"
+        showIcon
+        title={live.error}
+      />
+      <div className="actions">
+        <Button onClick={live.retry}>
+          إعادة المحاولة
+        </Button>
+        <Button to="/careers" variant="ghost">
+          جميع المسارات
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+if (!career) {
+  return <ErrorState title="المسار غير موجود." />;
+}
+
+
+const liveGap = isLive
+  ? mapCareerGap(career.gap)
+  : null;
+
+const gap = isLive
+  ? liveGap?.state === "conventional"
+    ? liveGap
+    : null
+  : state.logged
+    ? skillGap(career, state.confirmed)
+    : null;
+
+const interest = isLive
+  ? career.interestMatch
+  : state.logged
+    ? interestMatch(career, state)
+    : null;
+
+const skillPercent = isLive
+  ? career.skillMatch
+  : state.logged
+    ? skillMatch(career, state.confirmed)
+    : null;
+
+const requiredCount = isLive
+  ? liveGap?.required?.length ?? 0
+  : career.skills.length;
+
+const foundationalSkills = isLive
+  ? liveGap?.foundationalSkills ?? []
+  : career.skills;
+
+if (isLive && !liveGap) {
+  return <ErrorState title="تعذر تحميل تحليل المهارات." />;
+}
+
+  
+const commit = async () => {
+  if (isLive) {
+    if (live.saving) return;
+
+    try {
+      await live.select();
+    } catch (error) {
+      message.error(
+        "تعذر حفظ اختيار المسار. حاول مرة أخرى."
+      );
+      throw error;
+    }
+  }
+
+  patch(selectCareer(career.id));
+
+  message.success(
+    isLive
+      ? "تم حفظ اختيار المسار بنجاح."
+      : "خطتك جاهزة للتجربة. إنجازك السابق محفوظ."
+  );
+
+  navigate("/roadmap");
+};
+
+  
+const hasDifferentPath = isLive
+  ? live.selectedPathId != null &&
+    live.selectedPathId !== career.pathId
+  : Boolean(state.path && state.path !== career.id);
+
+const choose = () => {
+  if (isLive && live.saving) return;
+
   if (
-    state.logged &&
-    (!state.pathMode ||
-      (state.pathMode === "interest" && !questionnaireReady(state)))
-  )
-    return <Navigate to="/careers" replace />;
-  const gap = state.logged ? skillGap(career, state.confirmed) : null;
-  const interest = state.logged ? interestMatch(career, state) : null;
-  const commit = () => {
-    patch(selectCareer(career.id));
-    navigate("/roadmap");
-    message.success("خطتك جاهزة للتجربة. إنجازك السابق محفوظ.");
-  };
-  const choose = () => {
-    if (
-      state.path &&
-      state.path !== career.id &&
-      Object.keys(state.completed).length
-    )
-      modal.confirm({
-        title: "تغيير المسار، والاحتفاظ بإنجازك",
-        content: `مسارك الجديد: ${career.name}. تبقى الأنشطة المكتملة في سجل إنجازك، وتتغير الأنشطة غير المكتملة حسب متطلبات المسار.`,
-        okText: "اعتماد المسار الجديد",
-        cancelText: "الرجوع",
-        onOk: commit,
-      });
-    else commit();
-  };
+    hasDifferentPath &&
+    Object.keys(state.completed).length
+  ) {
+    modal.confirm({
+      title: "تغيير المسار، والاحتفاظ بإنجازك",
+      content: `مسارك الجديد: ${career.name}. تبقى الأنشطة المكتملة في سجل إنجازك، وتتغير الأنشطة غير المكتملة حسب متطلبات المسار.`,
+      okText: "اعتماد المسار الجديد",
+      cancelText: "الرجوع",
+      onOk: commit,
+    });
+  } else {
+    commit().catch(() => {});
+  }
+};
+
   return (
     <div className="public-container">
       {state.logged && state.onboarding && <Stepper step={4} />}
@@ -82,15 +210,14 @@ export default function CareerDetailsPage() {
               <div className="match-card">
                 <Progress
                   type="circle"
-                  percent={skillMatch(career, state.confirmed)}
+                  percent={skillPercent}
                   size={100}
                   strokeColor="var(--blue)"
                 />
                 <div>
                   <span className="match-label">تطابق المهارات</span>
                   <h3 className="mt8">
-                    {gap.matched.length} من {career.skills.length} مهارات مطلوبة
-                  </h3>
+                   {gap.matched.length} من {requiredCount} مهارات مطلوبة                  </h3>
                   <p className="small mt8">يُحسب من المهارات فقط.</p>
                 </div>
               </div>
@@ -152,7 +279,7 @@ export default function CareerDetailsPage() {
               </div>
               <h3 className="mt24">أمثلة على ما ستتعلمه</h3>
               <div className="chips mt16">
-                {career.skills.map((skill) => (
+                {foundationalSkills.map((skill) => (
                   <Badge key={skill}>{skill}</Badge>
                 ))}
               </div>
@@ -183,11 +310,19 @@ export default function CareerDetailsPage() {
             <li>عند تغيير المسار، احتفظ بما أنجزته.</li>
           </ul>
           {state.logged ? (
-            <Button onClick={choose} className="full">
-              {state.path && state.path !== career.id
-                ? "تغيير مساري إلى هذا المسار"
-                : "اختيار المسار وعرض خطتي"}
-            </Button>
+            
+<Button
+  onClick={choose}
+  className="full"
+  disabled={isLive && live.saving}
+>
+  {isLive && live.saving
+    ? "جاري حفظ اختيار المسار..."
+    : hasDifferentPath
+      ? "تغيير مساري إلى هذا المسار"
+      : "اختيار المسار وعرض خطتي"}
+</Button>
+
           ) : (
             <Button to="/auth" className="full">
               ابدأ رحلتك
