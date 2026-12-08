@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { manualSkillSource, prepareCvReview } from "../src/pages/auth/services/demoExtraction.js";
-import { createProfileSkillDraft, getProfileSkillChanges } from "../src/pages/profile/services/profileSkillDraft.js";
+import {
+  createProfileSkillDraft,
+  getLiveProfileSkillChanges,
+  getProfileSkillChanges,
+  reconcileLiveProfileSkillDraft,
+} from "../src/pages/profile/services/profileSkillDraft.js";
 import { normalizeCvSkillState, projectCvSkillState } from "../src/shared/context/cvSkillState.js";
 
 const cvCandidate = { name: "React", source: "Projects", fromCv: true };
@@ -51,4 +56,43 @@ test("Profile deselection keeps saved source evidence and rejects same-file CV r
   assert.deepEqual(prepareCvReview(saved, [cvCandidate]).confirmed, []);
   assert.deepEqual(createProfileSkillDraft(projectCvSkillState(saved))
     .map(({ name, selected }) => ({ name, selected })), [{ name: "React", selected: false }]);
+});
+
+test("LIVE partial-save reconciliation retries only changes still missing from server skills", () => {
+  const draft = [
+    { id: "5", name: "HTML", initiallySelected: true, selected: false },
+    { id: "7", name: "Python", initiallySelected: true, selected: false },
+    { name: "Docker", initiallySelected: false, selected: true },
+    { name: "TypeScript", initiallySelected: false, selected: true },
+  ];
+
+  const reconciled = reconcileLiveProfileSkillDraft(draft, [
+    { id: "7", name: "python" },
+    { id: "9", name: "TypeScript" },
+  ]);
+
+  assert.deepEqual(getLiveProfileSkillChanges(reconciled), {
+    removed: [reconciled.find(({ name }) => name === "python")],
+    added: [reconciled.find(({ name }) => name === "Docker")],
+  });
+  assert.equal(reconciled.some(({ name }) => name === "HTML"), false);
+  assert.deepEqual(reconciled.find(({ name }) => name === "TypeScript"), {
+    name: "TypeScript", id: "9", initiallySelected: true, selected: true,
+  });
+});
+
+test("LIVE reconciliation refreshes IDs and preserves server skills absent from the draft", () => {
+  const draft = [
+    { id: "old-5", name: "Docker", initiallySelected: true, selected: false },
+  ];
+  const reconciled = reconcileLiveProfileSkillDraft(draft, [
+    { id: "5", name: "docker" },
+    { id: "6", name: "React" },
+  ]);
+
+  assert.deepEqual(reconciled, [
+    { id: "5", name: "docker", initiallySelected: true, selected: false },
+    { id: "6", name: "React", initiallySelected: true, selected: true },
+  ]);
+  assert.deepEqual(getLiveProfileSkillChanges(reconciled).removed.map(({ id }) => id), ["5"]);
 });

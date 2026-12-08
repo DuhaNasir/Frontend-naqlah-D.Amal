@@ -25,3 +25,41 @@ export function getProfileSkillChanges(state, draft) {
   }
   return changes;
 }
+
+export function getLiveProfileSkillChanges(draft) {
+  return {
+    removed: draft.filter(({ initiallySelected, selected }) => initiallySelected && !selected),
+    added: draft.filter(({ initiallySelected, selected }) => !initiallySelected && selected),
+  };
+}
+
+export function reconcileLiveProfileSkillDraft(draft, serverSkills) {
+  const serverByName = new Map(serverSkills.map((skill) => [skillKey(skill.name), skill]));
+  const reconciled = [];
+  const represented = new Set();
+
+  for (const skill of draft) {
+    const key = skillKey(skill.name);
+    const serverSkill = serverByName.get(key);
+    represented.add(key);
+
+    if (serverSkill) {
+      reconciled.push({
+        ...skill,
+        id: serverSkill.id,
+        name: serverSkill.name,
+        initiallySelected: true,
+        selected: skill.selected,
+      });
+    } else if (skill.selected) {
+      reconciled.push({ ...skill, id: undefined, initiallySelected: false, selected: true });
+    }
+  }
+
+  for (const [key, skill] of serverByName) {
+    if (represented.has(key)) continue;
+    reconciled.push({ ...skill, initiallySelected: true, selected: true });
+  }
+
+  return reconciled;
+}

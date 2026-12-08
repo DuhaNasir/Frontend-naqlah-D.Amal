@@ -54,6 +54,33 @@ function skillQuery(scope, key, request, load) {
 export const candidatesQuery = (scope, request) => skillQuery(scope, "candidates", request, getCandidates);
 export const confirmedSkillsQuery = (scope, request) => skillQuery(scope, "confirmed", request, getConfirmed);
 
+export async function addConfirmedSkill(request, name, signal) {
+  if (typeof name !== "string" || !name.trim()) {
+    throw new ApiError("validation", null, ["skill_name"]);
+  }
+  const payload = await request(`${base}/confirmed`, {
+    method: "POST", body: { skill_name: name.trim() }, signal,
+  });
+  const row = payload?.data;
+  const id = row?.skill_id;
+  const skillName = row?.skill_name;
+  if (payload?.success === false || !(Number.isSafeInteger(id) && id > 0) ||
+      typeof skillName !== "string" || !skillName.trim() || row.state !== "confirmed") {
+    throw responseError();
+  }
+  return { id: String(id), name: skillName.trim(), state: row.state };
+}
+
+export async function removeConfirmedSkill(request, skillId, signal) {
+  const validId = (Number.isSafeInteger(skillId) && skillId > 0) ||
+    (typeof skillId === "string" && /^[1-9]\d*$/.test(skillId));
+  if (!validId) throw new ApiError("validation", null, ["skill_id"]);
+  const result = await request(`${base}/confirmed/${encodeURIComponent(skillId)}`, {
+    method: "DELETE", signal,
+  });
+  if (result?.success !== true) throw responseError();
+}
+
 export async function saveCandidateDecisions(request, candidates, choices, signal) {
   for (const candidate of candidates) {
     if (candidate.status !== "pending" || !choices.has(candidate.id)) continue;

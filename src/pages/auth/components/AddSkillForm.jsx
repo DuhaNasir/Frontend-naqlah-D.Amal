@@ -2,7 +2,7 @@ import { Form, Input } from "antd";
 import Button from "../../../shared/components/Button.jsx";
 import { skillKey } from "../services/demoExtraction.js";
 
-export default function AddSkillForm({ form, onAdd, selected }) {
+export default function AddSkillForm({ form, onAdd, selected, disabled = false }) {
   return (
     <Form form={form} onFinish={onAdd} layout="inline" className="add-skill !mt-3">
       <Form.Item
@@ -29,10 +29,11 @@ export default function AddSkillForm({ form, onAdd, selected }) {
           aria-label="اسم المهارة"
           dir="auto"
           maxLength={60}
+          disabled={disabled}
           className="!min-w-0 max-md:!text-base"
         />
       </Form.Item>
-      <Button htmlType="submit" variant="secondary" icon="plus" className="max-md:!min-h-11">
+      <Button htmlType="submit" variant="secondary" icon="plus" disabled={disabled} className="max-md:!min-h-11">
         إضافة
       </Button>
     </Form>
