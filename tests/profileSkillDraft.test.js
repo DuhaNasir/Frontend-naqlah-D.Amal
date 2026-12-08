@@ -4,6 +4,8 @@ import { manualSkillSource, prepareCvReview } from "../src/pages/auth/services/d
 import {
   createProfileSkillDraft,
   getLiveProfileSkillChanges,
+  getLiveWorkBackedRemovals,
+  getMockWorkBackedRemovals,
   getProfileSkillChanges,
   reconcileLiveProfileSkillDraft,
 } from "../src/pages/profile/services/profileSkillDraft.js";
@@ -47,15 +49,34 @@ test("Profile deselection keeps saved source evidence and rejects same-file CV r
   const draft = createProfileSkillDraft(projectCvSkillState(initial))
     .map((skill) => ({ ...skill, selected: false }));
   const saved = { ...initial, ...getProfileSkillChanges(initial, draft) };
-  assert.deepEqual(saved.confirmed, []);
-  assert.deepEqual(saved.review, []);
+  assert.deepEqual(saved.confirmed, ["Git"]);
+  assert.deepEqual(saved.review, ["Git"]);
   assert.deepEqual(saved.manualSkills, []);
-  assert.deepEqual(saved.workOnlyConfirmed, []);
+  assert.deepEqual(saved.workOnlyConfirmed, ["git"]);
+  assert.deepEqual(getMockWorkBackedRemovals(initial, draft).map(({ name }) => name), ["Git"]);
   assert.equal(saved.candidates, initial.candidates);
   assert.deepEqual(saved.cvReview.skills, ["react"]);
-  assert.deepEqual(prepareCvReview(saved, [cvCandidate]).confirmed, []);
+  assert.deepEqual(prepareCvReview(saved, [cvCandidate]).confirmed, ["Git"]);
   assert.deepEqual(createProfileSkillDraft(projectCvSkillState(saved))
-    .map(({ name, selected }) => ({ name, selected })), [{ name: "React", selected: false }]);
+    .map(({ name, selected }) => ({ name, selected })), [
+      { name: "React", selected: false },
+      { name: "Git", selected: true },
+    ]);
+});
+
+test("LIVE Profile removals preserve confirmed skills associated with Practical Work by global skill ID", () => {
+  const removed = [
+    { id: "5", name: "Python" },
+    { id: "6", name: "React" },
+    { id: "7", name: "SQL" },
+  ];
+  const protectedSkills = getLiveWorkBackedRemovals(removed, [
+    { skillId: "5", status: "confirmed", sourceType: "practical_work" },
+    { skillId: "6", status: "pending", sourceType: "practical_work" },
+    { skillId: "7", status: "confirmed", sourceType: "cv" },
+    { skillId: "99", status: "confirmed", sourceType: "practical_work" },
+  ]);
+  assert.deepEqual(protectedSkills, [removed[0]]);
 });
 
 test("LIVE partial-save reconciliation retries only changes still missing from server skills", () => {

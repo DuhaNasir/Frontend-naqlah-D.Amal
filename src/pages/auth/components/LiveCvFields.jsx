@@ -6,15 +6,8 @@ export function LiveCvPicker({ upload }) {
   return (
     <>
       {upload.feedback && <p role="alert" className="small">{upload.feedback}</p>}
-      {upload.checking && <p role="status" className="small">جاري التحقق من حالة السيرة الذاتية…</p>}
       {upload.unavailable && (
-        <>
-          <p role="alert" className="small">تعذّر التحقق من حالة السيرة الذاتية.</p>
-          <Button small variant="secondary" onClick={() => void upload.retry()}>إعادة المحاولة</Button>
-        </>
-      )}
-      {!upload.checking && !upload.unavailable && !upload.allowed && !upload.loading && (
-        <p className="small">لا يمكن رفع سيرة أخرى أو رفع سيرة لحساب لم تُتحقق حالة سيرته.</p>
+        <p role="alert" className="small">تعذّر الاتصال بالخادم. تحقّق من تسجيل الدخول وحاول مرة أخرى.</p>
       )}
       {(upload.allowed || upload.loading) && (
         <CvFilePicker live disabled={upload.loading}
@@ -45,7 +38,7 @@ export function LiveReviewFields({ review }) {
             onChange={review.changeSelection}
             disabled={review.saving}
             checkboxAtEnd
-            empty="لا توجد مهارات مستخرجة بانتظار المراجعة. يمكنك المتابعة."
+            empty="لا توجد مهارات جديدة لإضافتها."
           />
         </>
       )}

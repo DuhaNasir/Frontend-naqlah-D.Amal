@@ -152,7 +152,7 @@ test("empty, description-only, removed and unadded concepts block both kinds of 
   assert.equal(conceptDraftError(), minimumConceptMessage);
   assert.equal(conceptDraftError({ items: ["Git"], draft: "React" }), unaddedConceptMessage);
   assert.equal(conceptDraftError({ items: ["Git"], draft: "" }), null);
-  assert.equal(conceptEntryError("git", ["Git"], false), "هذا المفهوم مضاف بالفعل.");
+  assert.equal(conceptEntryError("git", ["Git"], false), "هذه المهارة مضافة بالفعل.");
   assert.equal(workPayload({ ...base, concepts: ["Git"], description: "" }).description, null);
 });
 
@@ -163,7 +163,7 @@ test("editor maps known aliases and keeps unknown or unchanged server types out 
     assert.equal(workEditorFields({ ...row, type }).type, "لاب");
   }
   assert.equal(workTypeLabel("Assignment"), "واجب");
-  assert.equal(workTypeLabel("Other"), "نوع غير معروف");
+  assert.equal(workTypeLabel("Other"), "نوع غير مدرج");
   const editing = { id: "7", title: row.title, type: "University Project", description: row.description, concepts: ["Git"] };
   const { concepts, ...fields } = workEditorFields(editing);
   const values = { ...fields, concepts: concepts.items };

@@ -17,14 +17,14 @@ function LivePracticalWork() {
     <WorkPageFrame>
       {live.createBlocked && (
         <p role="alert" className="small mb-3">
-          تعذّر التأكد من نتيجة حفظ سابق أو الوصول إلى تخزين المتصفح. راجع الأعمال المسجلة قبل إنشاء عمل آخر.
+          لم نتمكن من التحقق من اكتمال إضافة العمل السابقة. راجع قائمة الأعمال قبل محاولة الإضافة مرة أخرى.
         </p>
       )}
       {live.error && !live.editorOpen && <p role="alert" className="small">{live.error}</p>}
-      {live.list.isPending && <p role="status">جاري تحميل الأعمال…</p>}
+      {live.list.isPending && <p role="status">جارٍ تحميل الأعمال التطبيقية…</p>}
       {(live.list.isError || live.candidates.isError) && (
         <>
-          <p role="alert">تعذّر تحميل الأعمال أو مهاراتها.</p>
+          <p role="alert">تعذّر عرض الأعمال أو المهارات. حاول مرة أخرى.</p>
           <Button small variant="secondary"
             onClick={() => void Promise.all([live.list.refetch(), live.candidates.refetch()])}>
             إعادة المحاولة
@@ -90,8 +90,8 @@ function WorkPageFrame({ children }) {
       <div className="mx-auto max-w-[40rem] text-balance">
         <PageHeader
           align="center"
-          title="حوّل ما تعلمته إلى دليل عملي."
-          subtitle="وثّق مشاريعك وأعمالك التطبيقية، وحدّد المفاهيم والتقنيات التي استخدمتها فيها."
+          title="أضف أعمالك التطبيقية إلى ملفك المهاري."
+          subtitle="وثّق مشاريعك والمهارات التي استخدمتها في كل عمل."
         />
       </div>
       {children}

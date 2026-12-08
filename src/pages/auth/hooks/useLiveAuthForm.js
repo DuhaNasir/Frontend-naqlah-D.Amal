@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { authApi } from "../api/authApi.js";
-import { recordCvRegistration } from "../services/liveCvEligibility.js";
 
 const validationFields = {
   full_name: ["name", "راجع الاسم وحاول مرة أخرى."],
@@ -43,7 +42,6 @@ export function useLiveAuthForm(signup, form, startLiveSession, navigate) {
         : await authApi.login(credentials, { signal });
       if (signal.aborted) return;
       startLiveSession(result);
-      recordCvRegistration(result.user.id, signup);
       form.resetFields(["password", "passwordConfirmation"]);
       navigate(signup ? "/onboarding/cv" : "/dashboard", { replace: true });
     } catch (error) {

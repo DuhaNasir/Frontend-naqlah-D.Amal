@@ -14,12 +14,12 @@ const typeValues = new Map([
 export const workTypeOption = (value) => typeValues.get(value?.trim().toLowerCase());
 export function workTypeLabel(value) {
   const type = workTypeOption(value);
-  return workTypes.find((option) => option.value === type)?.label ?? "نوع غير معروف";
+  return workTypes.find((option) => option.value === type)?.label ?? "نوع غير مدرج";
 }
 
-export const minimumConceptMessage = "يرجى إضافة مفهوم واحد على الأقل قبل حفظ العمل.";
-export const unaddedConceptMessage = "يرجى إضافة المفهوم المكتوب قبل حفظ العمل.";
-export const duplicateConceptMessage = "هذا المفهوم مضاف بالفعل.";
+export const minimumConceptMessage = "أضف مهارة واحدة على الأقل قبل حفظ العمل.";
+export const unaddedConceptMessage = "أضف المهارة المكتوبة أو احذفها قبل المتابعة.";
+export const duplicateConceptMessage = "هذه المهارة مضافة بالفعل.";
 
 export function conceptDraftError({ items = [], draft = "" } = {}) {
   if (draft.trim()) return unaddedConceptMessage;
@@ -28,13 +28,13 @@ export function conceptDraftError({ items = [], draft = "" } = {}) {
 }
 
 export function conceptEntryError(name, items, live) {
-  if (!name) return "اكتب اسم المفهوم أو التقنية.";
+  if (!name) return "اكتب اسم المهارة.";
   if (!(live ? /^[\x20-\x7e]{1,255}$/.test(name) && /[A-Za-z]/.test(name) : englishConceptsPattern.test(name))) {
-    return "يرجى كتابة أسماء المفاهيم والتقنيات باللغة الإنجليزية فقط.";
+    return "اكتب اسم المهارة باللغة الإنجليزية.";
   }
-  if (!live && /[,،;\n]/.test(name)) return "أضف مفهومًا واحدًا في كل مرة.";
+  if (!live && /[,،;\n]/.test(name)) return "أضف مهارة واحدة في كل مرة.";
   if (items.some((item) => skillKey(item) === skillKey(name))) return duplicateConceptMessage;
-  if (live && items.length >= 100) return "يمكنك إضافة 100 مفهوم كحد أقصى.";
+  if (live && items.length >= 100) return "يمكنك إضافة 100 مهارة كحد أقصى.";
   return null;
 }
 

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Checkbox, Form, Input, Modal, Select } from "antd";
 import Button from "../../../shared/components/Button.jsx";
+import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
+import { SkillEntry, SkillEntryInput } from "../../../shared/components/skills/SkillEntry.jsx";
 import { associatedWorkSkills, conceptDraftError, conceptEntryError, workEditorFields, workTypes } from "../services/workEditorValues.js";
 import WorkConceptChips from "./WorkConceptChips.jsx";
 import WorkEditorReview from "./WorkEditorReview.jsx";
@@ -12,8 +14,9 @@ function ConceptInput({ value, onChange, id, live, disabled, associatedSkills = 
   const { items = [], draft = "" } = value ?? {};
   const [error, setError] = useState("");
   const input = useRef(null);
+  const instructionId = `${id}_instruction`;
   const errorId = `${id}_draft_error`;
-  const describedBy = [inputProps["aria-describedby"], error && errorId].filter(Boolean).join(" ");
+  const describedBy = [inputProps["aria-describedby"], instructionId, error && errorId].filter(Boolean).join(" ");
 
   function addConcept() {
     const name = draft.trim();
@@ -25,13 +28,23 @@ function ConceptInput({ value, onChange, id, live, disabled, associatedSkills = 
 
   return (
     <div>
-      <div className="work-concept-entry">
-        <Input
+      <p id={instructionId} className="work-concept-instruction">
+        أضف المهارات التي استخدمتها في عملك باللغة الإنجليزية.
+      </p>
+      <WorkConceptChips
+        className="work-editable-skill-chips"
+        items={items.map((name) => ({ id: name, name, status: "editable", removable: true }))}
+        disabled={disabled}
+        onRemove={(id) => onChange({ items: items.filter((name) => name !== id), draft })}
+      />
+      <SkillEntry className="work-concept-entry">
+        <SkillEntryInput
           {...inputProps}
           id={id}
           ref={input}
           dir="auto"
-          placeholder="مثل React أو SQL"
+          aria-label="اسم المهارة"
+          placeholder="أضف مهارة تقنية، مثل Git"
           maxLength={live ? 255 : 500}
           disabled={disabled}
           value={draft}
@@ -50,24 +63,20 @@ function ConceptInput({ value, onChange, id, live, disabled, associatedSkills = 
         <Button htmlType="button" variant="secondary" icon="plus" onClick={addConcept} disabled={disabled}>
           إضافة
         </Button>
-      </div>
+      </SkillEntry>
       {error && <p className="work-concept-error small" id={errorId} role="alert">{error}</p>}
-      <WorkConceptChips
-        items={items.map((name) => ({ id: name, name, removable: true }))}
-        disabled={disabled}
-        onRemove={(id) => onChange({ items: items.filter((name) => name !== id), draft })}
-      />
       {associatedSkills.length > 0 && (
-        <section className="mt-3" aria-label="مهارات مستخرجة مرتبطة بهذا العمل">
-          <p className="small muted mb-2">مهارات مستخرجة مرتبطة بهذا العمل</p>
+        <section className="work-associated-skills" aria-label="مهارات مرتبطة بهذا العمل">
+          <p className="small muted">مهارات مرتبطة بهذا العمل</p>
           <ul className="chips work-concept-chips">
             {associatedSkills.map(({ id: skillId, name, candidates }) => (
-              <li className="badge work-concept-chip" key={skillId}>
-                <bdi dir="auto">{name}</bdi>
-                <span className="work-concept-status">
-                  {[...new Set(candidates.map(({ status }) => status))].map((status) =>
-                    status === "confirmed" ? "مؤكدة" : "مرشحة").join("، ")}
-                </span>
+              <li className="min-w-0 max-w-full" key={skillId}>
+                <SkillItem
+                  name={name}
+                  status={candidates.some(({ status }) => status === "confirmed") ? "confirmed" : "pending"}
+                  showStatusLabel={false}
+                  className="skill-item-compact"
+                />
               </li>
             ))}
           </ul>
@@ -77,11 +86,11 @@ function ConceptInput({ value, onChange, id, live, disabled, associatedSkills = 
   );
 }
 
-function WorkEditorForm({ editing, suggestedDetails, onSave, live, busy, error }) {
+function WorkEditorForm({ editing, suggestedDetails, onSave, onClose, live, busy, error }) {
   const [step, setStep] = useState(1);
   const initial = editing ? workEditorFields(editing) : undefined;
   const typeOptions = initial && !workTypes.some(({ value }) => value === initial.type)
-    ? [...workTypes, { value: initial.type, label: "نوع غير معروف", disabled: true }]
+    ? [...workTypes, { value: initial.type, label: "نوع غير مدرج", disabled: true }]
     : workTypes;
 
   function submit({ concepts, ...values }) {
@@ -123,10 +132,10 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, live, busy, error }
           name="title"
           label="عنوان العمل"
           rules={[
-            { required: true, whitespace: true, max: live ? 255 : 120, message: "اكتب عنوان العمل ضمن الحد المسموح." },
+            { required: true, whitespace: true, max: live ? 255 : 120, message: `أدخل عنوانًا لا يتجاوز ${live ? 255 : 120} حرفًا.` },
           ]}
         >
-          <Input dir="auto" placeholder="مثل: تطبيق لإدارة المهام" maxLength={live ? 255 : 120} />
+          <Input dir="auto" placeholder="مثال: تطبيق لإدارة المهام" maxLength={live ? 255 : 120} />
         </Form.Item>
         <Form.Item
           hidden={step !== 1}
@@ -142,13 +151,11 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, live, busy, error }
           />
         </Form.Item>
         <Form.Item hidden={step !== 1} name="description" label="وصف العمل (اختياري)">
-          <Input.TextArea rows={3} dir="auto" />
+          <Input.TextArea rows={3} dir="auto" placeholder="اكتب وصفًا مختصرًا للعمل." />
         </Form.Item>
         <Form.Item
           hidden={step !== 2}
           name="concepts"
-          label="المفاهيم والتقنيات التي طبقتها"
-          extra="أضف المفاهيم والتقنيات التي استخدمتها واحدًا تلو الآخر، باللغة الإنجليزية فقط."
           validateTrigger={[]}
           rules={[{
             required: true,
@@ -168,14 +175,19 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, live, busy, error }
           </Form.Item>
         )}
         <div className="work-editor-actions">
+          {step === 1 && (
+            <Button htmlType="button" variant="secondary" icon={false} small disabled={busy} onClick={onClose}>
+              إلغاء
+            </Button>
+          )}
           {step === 2 && (
-            <Button htmlType="button" variant="secondary" className="work-editor-back"
+            <Button htmlType="button" variant="secondary" icon={false} small className="work-editor-back"
               disabled={busy} onClick={() => setStep(1)}>
               السابق
             </Button>
           )}
-          <Button htmlType="submit" icon={step === 1 ? "arrow" : "check"} loading={busy}>
-            {step === 1 ? "التالي" : "حفظ العمل"}
+          <Button htmlType="submit" icon={false} small loading={busy}>
+            {step === 1 ? "التالي" : editing ? "حفظ التعديلات" : "حفظ العمل"}
           </Button>
         </div>
       </Form>
@@ -186,7 +198,7 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, live, busy, error }
 export default function WorkEditorModal({ open, editing, suggestedDetails, onClose, onSave, live = false, busy = false, error, review }) {
   return (
     <Modal
-      title={review ? "مراجعة مهارات العمل التطبيقي" : editing ? "تعديل العمل التطبيقي" : "إضافة عمل تطبيقي"}
+      title={review ? "مراجعة المهارات" : editing ? "بيانات العمل" : "إضافة عمل"}
       open={open || Boolean(review)}
       width="min(36rem, calc(100% - 24px))"
       onCancel={review ? review.closeReview : onClose}
@@ -211,6 +223,7 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
           editing={editing}
           suggestedDetails={suggestedDetails}
           onSave={onSave}
+          onClose={onClose}
           live={live}
           busy={busy}
           error={error}

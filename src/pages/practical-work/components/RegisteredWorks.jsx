@@ -18,7 +18,6 @@ export default function RegisteredWorks({ works, confirmed = [], onAdd, onEdit, 
   const [type, setType] = useState(allWorkTypes);
   const [requestedPage, setRequestedPage] = useState(1);
   const filtersActive = Boolean(search.trim()) || type !== allWorkTypes;
-  const showFilters = works.length > 0 || filtersActive;
   const visibleWorks = filtersActive ? filterWorks(works, search, type) : works;
   const { page, items } = paginateWorks(visibleWorks, requestedPage);
 
@@ -37,26 +36,24 @@ export default function RegisteredWorks({ works, confirmed = [], onAdd, onEdit, 
   return (
     <section className="work-list-section" aria-labelledby="registered-works-heading">
       <div className="work-list-heading mb-3">
-        <h2 id="registered-works-heading">أعمالك المسجلة</h2>
+        <h2 id="registered-works-heading">الأعمال التطبيقية</h2>
       </div>
-      <div className="mb-4">
+      <div className="work-list-toolbar-area">
         <div className="work-list-tools">
-          {showFilters && (
-            <>
-              <Input
+          <Input
                 className="work-list-search"
                 allowClear
                 dir="auto"
-                aria-label="البحث في الأعمال"
-                placeholder="ابحث في أعمالك..."
+                aria-label="البحث في الأعمال التطبيقية"
+                placeholder="ابحث في أعمالك التطبيقية"
                 prefix={<Icon name="search" size={17} className="muted" />}
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setRequestedPage(1);
                 }}
-              />
-              <Select
+          />
+          <Select
                 aria-label="تصفية الأعمال حسب النوع"
                 options={typeOptions}
                 prefix={<Icon name="filter" size={17} className="muted" />}
@@ -66,9 +63,7 @@ export default function RegisteredWorks({ works, confirmed = [], onAdd, onEdit, 
                   setType(value);
                   setRequestedPage(1);
                 }}
-              />
-            </>
-          )}
+          />
           <Button
             small
             icon="plus"
@@ -79,63 +74,69 @@ export default function RegisteredWorks({ works, confirmed = [], onAdd, onEdit, 
             إضافة عمل
           </Button>
         </div>
-        {showFilters && (
-          <p className="work-list-count small" role="status">
-            {filtersActive && <>عدد الأعمال المطابقة <bdi>{visibleWorks.length}</bdi></>}
-          </p>
-        )}
+        <p className="work-list-count small" role="status">
+          {filtersActive && <>عدد النتائج: <bdi>{visibleWorks.length}</bdi></>}
+        </p>
       </div>
       {visibleWorks.length ? (
         <div className="work-card-grid grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          {items.map((work) => (
+          {items.map((work) => {
+            const cardSkills = work.skillRows ?? (work.skills ?? []).map((name) => ({
+              id: name, name, status: confirmedKeys.has(skillKey(name)) ? "confirmed" : "pending",
+            }));
+            return (
             <article className="card work-card min-w-0" key={work.id}>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
+              <header className="work-card-header">
+                <div className="work-card-heading">
                   <span className="float-icon !size-9 shrink-0 !rounded-control">
                     <Icon name="briefcase" size={18} />
                   </span>
-                  <p className="small muted min-w-0 [overflow-wrap:anywhere]">
-                    {workTypeLabel(work.type)}
-                    {work.course && <> · <bdi>{work.course}</bdi></>}
-                  </p>
+                  <div className="work-card-heading-copy">
+                    <p className="small muted work-card-type">
+                      {workTypeLabel(work.type)}
+                      {work.course && <> · <bdi dir="auto">{work.course}</bdi></>}
+                    </p>
+                    <h3 className="work-card-title" dir="auto">{work.title}</h3>
+                  </div>
                 </div>
                 <WorkActions
                   work={work} onEdit={onEdit} onRemove={onRemove}
                   onResumeReview={work.canResumeReview ? onResumeReview : undefined}
                   busy={busy} deleting={deleting === work.id}
                 />
-              </div>
-              <h3 className="work-card-title [overflow-wrap:anywhere]" dir="auto">{work.title}</h3>
+              </header>
               {work.description && <WorkDescription text={work.description} />}
-              <div className="chips work-card-skills">
-                {(work.skillRows ?? (work.skills ?? []).map((name) => ({
-                  id: name, name, status: confirmedKeys.has(skillKey(name)) ? "confirmed" : "pending",
-                }))).map(({ id, name, status }) => (
-                  <SkillItem
-                    key={id}
-                    name={name}
-                    status={status === "confirmed" ? "confirmed" : "candidate"}
-                    showStatusLabel={status !== "confirmed"}
-                  />
-                ))}
-              </div>
+              {cardSkills.length > 0 && (
+                <section className="work-card-skill-section" aria-label={`المهارات المرتبطة بـ ${work.title}`}>
+                  <h4>المهارات</h4>
+                  <div className="chips work-card-skills">
+                    {cardSkills.map(({ id, name, status }) => (
+                      <SkillItem
+                        key={id}
+                        name={name}
+                        status={status === "confirmed" ? "confirmed" : "candidate"}
+                        statusLabel="مقترحة"
+                        showStatusLabel={status !== "confirmed"}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : works.length ? (
-        <EmptyState title="لا توجد أعمال مطابقة لبحثك">
+        <EmptyState title="لا توجد أعمال تطبيقية مطابقة لبحثك">
           <Button small variant="secondary" icon={false} onClick={resetFilters}>
             مسح البحث والفلاتر
           </Button>
         </EmptyState>
       ) : (
-        <EmptyState
-          title="لم تسجل أعمالًا بعد"
-          description="ابدأ بشيء صغير طبّقته بالفعل."
-        />
+        <EmptyState title="لم تضف أي أعمال بعد" description="أضف عملك الأول لإثراء ملفك المهاري." />
       )}
       {visibleWorks.length > worksPerPage && (
-        <nav className="work-list-pagination" aria-label="صفحات الأعمال المسجلة">
+        <nav className="work-list-pagination" aria-label="صفحات الأعمال التطبيقية">
           <Pagination
             current={page}
             pageSize={worksPerPage}

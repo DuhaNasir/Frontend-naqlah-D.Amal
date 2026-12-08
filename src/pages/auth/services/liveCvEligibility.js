@@ -1,52 +1,24 @@
-const key = (studentId) => `naqlah-live-cv-v1:${studentId}`;
-const browserStorage = () => localStorage;
-const tabStorage = () => sessionStorage;
+const uploadLockKey = (studentId) => `naqlah-live-cv-upload-v2:${studentId}`;
+const activeUploads = new Set();
 
-export function recordCvRegistration(studentId, registered, tab = tabStorage) {
+export async function withCvUploadLock(studentId, signal, operation) {
+  if (!studentId) return { acquired: false };
+  signal?.throwIfAborted();
+  const key = uploadLockKey(studentId);
+  const locks = globalThis.navigator?.locks;
+  if (locks?.request) {
+    return locks.request(key, { mode: "exclusive", ifAvailable: true }, async (lock) => {
+      if (!lock) return { acquired: false };
+      return { acquired: true, result: await operation() };
+    });
+  }
+  if (activeUploads.has(key)) return { acquired: false };
+  activeUploads.add(key);
   try {
-    if (registered) tab().setItem(key(studentId), "registered");
-    else tab().removeItem(key(studentId));
-  } catch {
-    // If proof cannot be stored, the upload action stays guarded.
+    return { acquired: true, result: await operation() };
+  } finally {
+    activeUploads.delete(key);
   }
-}
-
-export function cvUploadStatus(studentId, storage = browserStorage, tab = tabStorage) {
-  if (!studentId) return null;
-  try {
-    return storage().getItem(key(studentId)) ?? tab().getItem(key(studentId));
-  } catch {
-    return null;
-  }
-}
-
-export function markCvUpload(studentId, status, storage = browserStorage) {
-  try {
-    if (status === null) storage().removeItem(key(studentId));
-    else storage().setItem(key(studentId), status);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function canUploadFirstCv(status, candidates) {
-  // An empty candidate list alone cannot prove that no CV exists.
-  return status === "registered" && Array.isArray(candidates) &&
-    !candidates.some(({ sourceType, state }) => sourceType === "cv" ||
-      (sourceType == null && state === "extracted"));
-}
-
-export async function claimFirstCvUpload(studentId, candidates, signal) {
-  function claim() {
-    signal.throwIfAborted();
-    if (!canUploadFirstCv(cvUploadStatus(studentId), candidates)) return "blocked";
-    return markCvUpload(studentId, "attempted") ? "claimed" : "storage-error";
-  }
-  // Serialize claims between tabs where Web Locks are available.
-  return navigator.locks
-    ? navigator.locks.request(key(studentId), { signal }, claim)
-    : claim();
 }
 
 export function validateCvFile(file) {

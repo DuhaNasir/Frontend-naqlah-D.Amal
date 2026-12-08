@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { App } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
@@ -12,10 +13,10 @@ import {
 } from "../services/livePracticalWork.js";
 
 const validationLabels = {
-  title: "تحقق من عنوان العمل، بحد أقصى 255 حرفًا.",
-  work_type: "تحقق من نوع العمل.",
-  description: "تحقق من وصف العمل.",
-  concepts: "أضف مفاهيم صالحة. الحد الأقصى 100 مفهوم و255 حرفًا لكل مفهوم.",
+  title: "أدخل عنوانًا صالحًا لا يتجاوز 255 حرفًا.",
+  work_type: "اختر نوع العمل.",
+  description: "راجع وصف العمل وحاول مرة أخرى.",
+  concepts: "راجع المهارات وأضف اسمًا صالحًا لكل مهارة (255 حرفًا كحد أقصى).",
 };
 
 function validationMessage(error) {
@@ -31,6 +32,7 @@ function pendingCreate(studentId) {
 }
 
 export function useLivePracticalWork() {
+  const { message } = App.useApp();
   const { apiRequest, studentQueryKey, studentId, state } = useNaqlah();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -136,6 +138,7 @@ export function useLivePracticalWork() {
 
       if (!needsExtraction) {
         setEditor(null);
+        message.success("تم حفظ التعديلات.");
         return;
       }
       rememberReview(work.id, true);
@@ -146,8 +149,8 @@ export function useLivePracticalWork() {
       } catch (failure) {
         if (!signal.aborted && failure.status !== 401 && failure.name !== "AbortError") {
           setReviewError(editing
-            ? "حُفظت تعديلات العمل، لكن تعذّر استخراج المهارات أو تحميلها. أعد المحاولة من هنا."
-            : "حُفظ العمل، لكن تعذّر استخراج المهارات أو تحميلها. أعد المحاولة من هنا.");
+            ? "حُفظت التعديلات، لكن المهارات لم تظهر بعد. أعد المحاولة من هنا."
+            : "أُضيف العمل، لكن المهارات لم تظهر بعد. أعد المحاولة من هنا.");
         }
       }
     }, (failure) => {
@@ -156,7 +159,9 @@ export function useLivePracticalWork() {
         void client.invalidateQueries({ queryKey: listOptions.queryKey });
         return;
       }
-      setError(validationMessage(failure) || "تعذّر حفظ العمل. حاول مرة أخرى.");
+      setError(validationMessage(failure) || (editing
+        ? "تعذّر حفظ التعديلات. حاول مرة أخرى."
+        : "تعذّرت إضافة العمل. حاول مرة أخرى."));
     });
   }
 
@@ -178,6 +183,7 @@ export function useLivePracticalWork() {
           client.invalidateQueries({ queryKey: candidateOptions.queryKey }),
           invalidateConfirmedSkillQueries(client, studentQueryKey, apiRequest),
         ]);
+        message.success("تم حذف العمل.");
       } finally {
         if (!signal.aborted) setDeleting(null);
       }
@@ -210,7 +216,7 @@ export function useLivePracticalWork() {
       }
       rememberReview(reviewId, null);
       openReview(null);
-    }, () => setReviewError("تعذّر حفظ جميع القرارات أو تحديثها. أعد المحاولة للمهارات المتبقية."));
+    }, () => setReviewError("لم تُحفظ كل القرارات. أعد المحاولة لحفظ ما تبقى."));
   }
 
   return {
@@ -254,7 +260,7 @@ export function useLivePracticalWork() {
         rememberReview(work.id, true);
         return extract(work, signal);
       },
-        () => setReviewError("تعذّر استخراج المهارات. أعد المحاولة لهذا العمل."));
+        () => setReviewError("لم تظهر المهارات بعد. أعد المحاولة لهذا العمل."));
     },
   };
 }

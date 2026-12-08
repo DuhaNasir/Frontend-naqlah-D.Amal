@@ -55,7 +55,7 @@ function MockCvUploadStep() {
           className="text-link min-h-11 md:min-h-0"
           onClick={skip}
         >
-          لا أملك CV، سأضيف مهاراتي
+          لا أملك سيرة ذاتية، سأضيف مهاراتي
         </button>
       </div>
       <div className="actions">

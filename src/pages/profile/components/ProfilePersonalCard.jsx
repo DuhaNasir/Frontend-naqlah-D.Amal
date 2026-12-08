@@ -5,13 +5,7 @@ import Icon from "../../../shared/components/Icon.jsx";
 import { mockAuthEnabled } from "../../auth/services/authMode.js";
 import { profileFormValues, useLiveProfileEditor } from "../hooks/useLiveProfileEditor.js";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
-
-const majorOptions = [
-  "علوم الحاسب",
-  "الذكاء الاصطناعي",
-  "هندسة البرمجيات",
-  "نظم المعلومات",
-].map((value) => ({ value, label: value }));
+import { academicMajors } from "../../../shared/config/academicMajors.js";
 
 const personalFormId = "profile-personal";
 
@@ -234,7 +228,7 @@ export default function ProfilePersonalCard({ children }) {
               { type: "string", max: 255, message: "اختر تخصصًا صالحًا أو اتركه فارغًا." },
             ]}
           >
-            {editing ? <Select placeholder="اختر تخصصك" options={majorOptions} allowClear={!mockAuthEnabled} /> : <Input readOnly />}
+            {editing ? <Select placeholder="اختر تخصصك" options={academicMajors} allowClear={!mockAuthEnabled} /> : <Input readOnly />}
           </Form.Item>
         </Form>
       </section>

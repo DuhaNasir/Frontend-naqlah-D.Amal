@@ -9,11 +9,11 @@ export default function WorkActions({ work, onEdit, onRemove, onResumeReview, bu
 
   const menu = {
     items: [
-      { key: "edit", label: "تعديل", icon: <Icon name="edit" size={16} /> },
+      { key: "edit", label: "تعديل العمل", icon: <Icon name="edit" size={16} /> },
       ...(onResumeReview ? [{
-        key: "review", label: "متابعة مراجعة المهارات", icon: <Icon name="check" size={16} />,
+        key: "review", label: "مراجعة المهارات", icon: <Icon name="check" size={16} />,
       }] : []),
-      { key: "delete", label: "حذف", icon: <Icon name="close" size={16} />, danger: true },
+      { key: "delete", label: "حذف العمل", icon: <Icon name="close" size={16} />, danger: true },
     ],
     onClick: ({ key }) => {
       setMenuOpen(false);
@@ -27,9 +27,14 @@ export default function WorkActions({ work, onEdit, onRemove, onResumeReview, bu
     <Popconfirm
       open={confirming}
       onOpenChange={(open) => { if (!open) setConfirming(false); }}
-      title="حذف العمل؟"
-      description={<span className="block max-w-56 [overflow-wrap:anywhere]" dir="auto">{work.title}</span>}
-      okText="حذف"
+      title="هل تريد حذف هذا العمل؟"
+      description={(
+        <span className="block max-w-56 [overflow-wrap:anywhere]">
+          <bdi dir="auto">{work.title}</bdi>
+          <span className="mt-1 block">قد تبقى المهارات المرتبطة به في ملفك بعد الحذف.</span>
+        </span>
+      )}
+      okText="حذف العمل"
       cancelText="إلغاء"
       okButtonProps={{ danger: true, loading: deleting, className: "max-md:!min-h-11" }}
       cancelButtonProps={{ autoFocus: true, className: "max-md:!min-h-11" }}

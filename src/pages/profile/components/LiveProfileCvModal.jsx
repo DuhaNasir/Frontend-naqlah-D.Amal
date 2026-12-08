@@ -1,15 +1,19 @@
 import { useState } from "react";
-import { Steps } from "antd";
+import { App, Spin } from "antd";
 import Button from "../../../shared/components/Button.jsx";
 import { LiveCvPicker, LiveReviewFields } from "../../auth/components/LiveCvFields.jsx";
 import { useLiveCvUpload } from "../../auth/hooks/useLiveCvUpload.js";
 import { useLiveSkillReview } from "../../auth/hooks/useLiveSkillReview.js";
 import ProfileChangeModal from "./ProfileChangeModal.jsx";
+import WorkEditorSteps from "../../practical-work/components/WorkEditorSteps.jsx";
 
 const steps = [{ title: "رفع السيرة الذاتية" }, { title: "مراجعة المهارات" }];
+const stepLabels = steps.map(({ title }) => title);
 
-export default function LiveProfileCvModal({ onClose, resume = false }) {
-  return resume ? <Review onClose={onClose} /> : <Upload onClose={onClose} />;
+export default function LiveProfileCvModal({ onClose, extraction }) {
+  return extraction
+    ? <Review extraction={extraction} onClose={onClose} />
+    : <Upload onClose={onClose} />;
 }
 
 function Upload({ onClose }) {
@@ -26,31 +30,38 @@ function Upload({ onClose }) {
         </Button>
       </>
     }>
-      <Steps size="small" responsive={false} current={0} className="mb-4" items={steps} />
+      <WorkEditorSteps activeStep={1} labels={stepLabels} ariaLabel="خطوات السيرة الذاتية" />
       <div className="cv-upload-card"><LiveCvPicker upload={upload} /></div>
     </ProfileChangeModal>
   );
 }
 
 function Review({ extraction, onClose }) {
+  const { message } = App.useApp();
   const review = useLiveSkillReview({
     sourceId: extraction?.sourceId,
     candidateIds: extraction?.candidates.map(({ id }) => id),
-    onComplete: onClose,
+    onComplete: ({ saved }) => {
+      message[saved ? "success" : "info"](saved
+        ? "تم حفظ المهارات بنجاح."
+        : "لا توجد مهارات جديدة لإضافتها.");
+      onClose();
+    },
   });
 
   return (
     <ProfileChangeModal title="السيرة الذاتية" onCancel={onClose} footer={
       <>
         <Button variant="secondary" icon={false} onClick={onClose}>إغلاق</Button>
-        <Button icon="check" onClick={review.submit} loading={review.saving}
-          disabled={review.loading || review.unavailable}>
-          تأكيد وحفظ
-        </Button>
+        {review.skills.length > 0 && <Button icon="check" onClick={review.submit} loading={review.saving}
+          disabled={review.loading || review.unavailable}>تأكيد وحفظ</Button>}
       </>
     }>
-      <Steps size="small" responsive={false} current={1} className="mb-4" items={steps} />
-      <LiveReviewFields review={review} />
+      <WorkEditorSteps activeStep={2} labels={stepLabels} ariaLabel="خطوات السيرة الذاتية" />
+      {review.loading ? <div className="flex min-h-32 flex-col items-center justify-center gap-3" role="status"><Spin /><p className="small">جارٍ تحميل المهارات…</p></div>
+        : review.skills.length === 0 && !review.unavailable
+          ? <p className="small">لا توجد مهارات جديدة لإضافتها.</p>
+          : <LiveReviewFields review={review} />}
     </ProfileChangeModal>
   );
 }

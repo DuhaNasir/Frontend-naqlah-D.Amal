@@ -3,7 +3,7 @@ import Button from "../../../shared/components/Button.jsx";
 import { candidateChoices, workCandidates } from "../services/livePracticalWork.js";
 import { workReviewChips } from "../services/workReviewChips.js";
 import WorkConceptChips from "./WorkConceptChips.jsx";
-import WorkEditorSteps from "./WorkEditorSteps.jsx";
+import { Spin } from "antd";
 
 export default function WorkEditorReview({ review }) {
   const [removed, setRemoved] = useState(() => new Set());
@@ -25,20 +25,21 @@ export default function WorkEditorReview({ review }) {
     }
   }
 
+  if (busy) return <div className="work-verification-loading" role="status">
+    <Spin size="large" />
+    <p>جارٍ التحقق من المهارات التي أضفتها...</p>
+  </div>;
+
   return (
     <>
-      <WorkEditorSteps activeStep={2} />
-      <div className="work-editor-section">
-        <h3 className="work-editor-section-title">المفاهيم والتقنيات التي طبقتها</h3>
-        <p className="small">حُفظ العمل. يمكنك إنهاء مراجعة المهارات هنا أو العودة إليها لاحقًا.</p>
-        {work && <p className="small work-review-title" dir="auto">{work.title}</p>}
+      <div className="work-review-content">
         {(busy || review.detail.isPending || review.candidates.isPending) && (
-          <p role="status" className="small">جاري تحديث العمل والمهارات…</p>
+          <p role="status" className="small">جارٍ تحميل العمل والمهارات…</p>
         )}
         {review.reviewError && <p role="alert" className="small">{review.reviewError}</p>}
         {unavailable && (
           <div role="alert">
-            <p className="small">تعذّر تحميل العمل أو مهاراته.</p>
+            <p className="small">تعذّر عرض العمل أو المهارات. حاول مرة أخرى.</p>
             <Button small variant="secondary" icon={false} disabled={busy}
               onClick={() => void Promise.all([review.detail.refetch(), review.candidates.refetch()])}>
               إعادة المحاولة
@@ -47,9 +48,6 @@ export default function WorkEditorReview({ review }) {
         )}
         {ready && (
           <>
-            {!canExtract && pending.length > 0 && (
-              <p className="small">أزل المهارات المرشحة التي لا تريد تأكيدها. لا تتغير مفاهيم العمل المحفوظة.</p>
-            )}
             <WorkConceptChips
               items={chips}
               disabled={busy}
@@ -58,7 +56,7 @@ export default function WorkEditorReview({ review }) {
             {!canExtract && kept.length === 0 && (
               <p className="small">
                 {pending.length
-                  ? "أزلت جميع المهارات المرشحة. ستُرفض عند التأكيد."
+                  ? "أزلت كل المهارات المقترحة. احفظ اختياراتك لاستبعادها."
                   : "لا توجد مهارات جديدة بانتظار المراجعة."}
               </p>
             )}
@@ -66,18 +64,18 @@ export default function WorkEditorReview({ review }) {
         )}
       </div>
       <div className="work-editor-actions">
-        <Button variant="secondary" icon={false} disabled={busy} onClick={review.closeReview}>
-          {ready && !canExtract && !pending.length && !review.reviewError ? "إنهاء" : "إغلاق"}
+        <Button small variant="secondary" icon={false} disabled={busy} onClick={review.closeReview}>
+          لاحقًا
         </Button>
         {ready && canExtract && (
-          <Button icon={false} loading={busy} onClick={() => review.retryExtraction(work)}>
-            إعادة محاولة الاستخراج
+          <Button small icon={false} loading={busy} onClick={() => review.retryExtraction(work)}>
+            إعادة المحاولة
           </Button>
         )}
         {ready && !canExtract && (pending.length > 0 || review.reviewError) && (
-          <Button icon="check" loading={busy}
+          <Button small icon="check" loading={busy}
             onClick={() => review.decisions(candidateChoices(pending, removed))}>
-            {pending.length > 0 ? "تأكيد المهارات وحفظ العمل" : "تحديث المهارات"}
+            {pending.length > 0 ? "حفظ المهارات" : "إعادة المحاولة"}
           </Button>
         )}
       </div>

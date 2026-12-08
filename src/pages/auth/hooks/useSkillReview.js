@@ -40,7 +40,7 @@ export function useSkillReview(resetForm) {
       });
     }
     navigate(state.onboarding ? "/careers" : "/profile");
-    message.success("تم حفظ مهاراتك المؤكدة، مع الاحتفاظ بسجل إنجازك.");
+    message.success("تم حفظ مهاراتك  مع الاحتفاظ بسجل إنجازك.");
   };
 
   const addSkill = ({ skill }) => {

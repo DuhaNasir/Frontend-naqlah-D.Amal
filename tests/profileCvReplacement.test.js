@@ -6,7 +6,7 @@ import { sampleSkills } from "../src/pages/auth/services/demoExtraction.js";
 import { projectCvSkillState } from "../src/shared/context/cvSkillState.js";
 import { deleteWork } from "../src/pages/practical-work/services/workService.js";
 
-test("replacing CV saves selected extraction and retains independent skill sources", () => {
+test("a new CV upload adds selected extraction and preserves all existing confirmations", () => {
   const initial = {
     cv: "previous.pdf",
     cvReview: { file: "previous.pdf", skills: ["css", "python"] },
@@ -30,13 +30,14 @@ test("replacing CV saves selected extraction and retains independent skill sourc
   assert.deepEqual(initial, before);
   const saved = { ...initial, ...patch };
   assert.equal(saved.cv, "replacement.pdf");
-  assert.deepEqual(new Set(projectCvSkillState(saved).confirmed), new Set(["HTML", "SQL", "Python", "React", "AWS", "Git", "C++"]));
-  assert.deepEqual(saved.workOnlyConfirmed, ["python", "react"]);
+  assert.deepEqual(new Set(projectCvSkillState(saved).confirmed), new Set(["HTML", "SQL", "CSS", "Python", "React", "AWS", "Git", "C++"]));
+  assert.deepEqual(saved.workOnlyConfirmed, ["react"]);
   assert.equal(saved.cvReview.file, "replacement.pdf");
   assert.ok(saved.cvReview.skills.includes("css"));
   assert.equal(saved.completed, initial.completed);
   assert.equal(saved.path, initial.path);
-  assert.ok(!deleteWork(saved, "work").confirmed.includes("Python"));
+  assert.ok(deleteWork(saved, "work").confirmed.includes("Python"));
+  assert.equal(deleteWork(saved, "work").confirmed.includes("React"), false);
 });
 
 test("the shared career patch preserves completed work and questionnaire state", () => {

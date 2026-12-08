@@ -33,71 +33,12 @@
   list-style: none;
 }
 
-.profile-skills-modal .profile-skill-draft-chip {
-  max-width: 100%;
-  gap: 6px;
-  padding: 3px 6px 3px 9px;
-}
-
-.profile-skills-modal .profile-skill-draft-chip > :first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.profile-skills-modal .profile-skill-draft-chip > :not(:first-child) {
-  flex-shrink: 0;
-}
-
-.profile-skills-modal .profile-skill-draft-chip button {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  color: var(--muted);
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.profile-skills-modal .profile-skill-draft-chip button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--teal) 12%, white);
-  color: var(--teal);
-}
-
-.profile-skills-modal .profile-skill-draft-chip button:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 1px;
-}
-
-.profile-skills-modal .profile-skill-draft-chip button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
 .profile-skill-draft-chips li {
   min-width: 0;
   max-width: 100%;
 }
 
-.profile-skill-draft-chips .skill-chip {
-  min-height: 32px;
-  font-size: 13px;
-}
-
-.profile-skill-draft-chips .skill-chip > span:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.profile-skill-draft-chips .skill-chip > :not(:first-child) {
-  flex-shrink: 0;
-}
-
 .profile-skill-add { margin-block-start: 18px; }
-.profile-skill-add .add-skill { display: flex; width: 100%; gap: 10px; }
-.profile-skill-add .ant-form-item { min-width: 0; flex: 1 1 auto; }
-.profile-skill-add .ant-form-item-control-input-content { min-width: 0; }
-.profile-skill-add input { min-height: var(--control-height); }
 .profile-skills-modal .ant-modal-header,
 .profile-skills-modal .ant-modal-title { text-align: center; }
 

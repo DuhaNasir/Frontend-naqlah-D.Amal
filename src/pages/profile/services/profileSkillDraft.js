@@ -14,16 +14,34 @@ export function createProfileSkillDraft(state) {
 
 export function getProfileSkillChanges(state, draft) {
   const confirmed = new Set(projectCvSkillState(state).confirmed.map(skillKey));
+  const workOnly = new Set((state.workOnlyConfirmed ?? []).map(skillKey));
   const changes = {};
   for (const skill of draft) {
     const { name, selected, initiallySelected } = skill;
     if (selected === initiallySelected || selected === confirmed.has(skillKey(name))) continue;
+    if (!selected && workOnly.has(skillKey(name))) continue;
     const current = { ...state, ...changes };
     Object.assign(changes, selected
       ? restoreReviewedSkill(current, skill)
       : removeReviewedSkill(current, name));
   }
   return changes;
+}
+
+export function getMockWorkBackedRemovals(state, draft) {
+  const workOnly = new Set((state.workOnlyConfirmed ?? []).map(skillKey));
+  return draft.filter(({ name, initiallySelected, selected }) =>
+    initiallySelected && !selected && workOnly.has(skillKey(name)));
+}
+
+export function getLiveWorkBackedRemovals(removed, candidates) {
+  const workSkillIds = new Set(candidates
+    .filter(({ status, sourceType, skillId }) => {
+      const source = String(sourceType ?? "").trim().toLowerCase().replaceAll("-", "_");
+      return status === "confirmed" && source === "practical_work" && skillId != null;
+    })
+    .map(({ skillId }) => String(skillId)));
+  return removed.filter(({ id }) => workSkillIds.has(String(id)));
 }
 
 export function getLiveProfileSkillChanges(draft) {

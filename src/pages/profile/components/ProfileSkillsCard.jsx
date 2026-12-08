@@ -9,12 +9,15 @@ import { canonicalSkill, manualSkillSource, skillKey } from "../../auth/services
 import {
   createProfileSkillDraft,
   getLiveProfileSkillChanges,
+  getLiveWorkBackedRemovals,
+  getMockWorkBackedRemovals,
   getProfileSkillChanges,
   reconcileLiveProfileSkillDraft,
 } from "../services/profileSkillDraft.js";
 import { mockAuthEnabled } from "../../auth/services/authMode.js";
 import AddSkillForm from "../../auth/components/AddSkillForm.jsx";
 import { addConfirmedSkill, removeConfirmedSkill } from "../../../shared/api/studentSkills.js";
+import { getCandidates } from "../../auth/api/liveCvApi.js";
 import { refreshConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
 import { useQueryClient } from "@tanstack/react-query";
 import "./profile-skills.css";
@@ -66,11 +69,15 @@ export default function ProfileSkillsCard() {
       void saveLive();
       return;
     }
+    const workBacked = getMockWorkBackedRemovals(state, draft);
     try {
       patch((previous) => getProfileSkillChanges(previous, draft), { persist: true });
     } catch {
       message.error("تعذّر حفظ المهارات في هذا المتصفح. حاول مرة أخرى.");
       return;
+    }
+    if (workBacked.length) {
+      message.info(`بقيت ${workBacked.map(({ name }) => name).join("، ")} مؤكدة لارتباطها بعمل تطبيقي.`);
     }
     message.success("حُفظت المهارات محليًا في هذا المتصفح.");
     close();
@@ -81,12 +88,29 @@ export default function ProfileSkillsCard() {
     let mutationsComplete = false;
     try {
       const { removed, added } = getLiveProfileSkillChanges(draft);
-      for (const skill of removed) await removeConfirmedSkill(apiRequest, skill.id);
+      let workBacked = [];
+      if (removed.length) {
+        let candidates;
+        try {
+          candidates = await getCandidates(apiRequest);
+        } catch {
+          message.error("تعذّر التحقق من المهارات المرتبطة بالأعمال. لم تُحذف أي مهارة؛ حاول مرة أخرى.");
+          return;
+        }
+        workBacked = getLiveWorkBackedRemovals(removed, candidates);
+      }
+      const protectedIds = new Set(workBacked.map(({ id }) => String(id)));
+      for (const skill of removed) {
+        if (!protectedIds.has(String(skill.id))) await removeConfirmedSkill(apiRequest, skill.id);
+      }
       for (const skill of added) await addConfirmedSkill(apiRequest, skill.name);
       mutationsComplete = true;
       await refreshConfirmedSkillQueries(client, studentQueryKey, apiRequest);
       setSyncRequired(false);
-      message.success("تم حفظ المهارات المؤكدة.");
+      if (workBacked.length) {
+        message.info(`بقيت ${workBacked.map(({ name }) => name).join("، ")} مؤكدة لارتباطها بعمل تطبيقي.`);
+      }
+      if (removed.length !== workBacked.length || added.length) message.success("تم حفظ المهارات المؤكدة.");
       close();
     } catch {
       setSyncRequired(true);
@@ -205,14 +229,13 @@ export default function ProfileSkillsCard() {
                 <li key={skill.id ?? skillKey(skill.name)}>
                   <SkillItem
                     name={skill.name}
+                    status={skill.initiallySelected ? "confirmed" : "editable"}
                     showStatusLabel={false}
-                    className="profile-skill-draft-chip"
-                    trailingAction={(
-                      <button type="button" disabled={saving} aria-label={`إزالة مهارة ${skill.name}`}
-                        onClick={() => removeDraftSkill(skill)}>
-                        <Icon name="close" size={14} />
-                      </button>
-                    )}
+                    className="skill-item-compact"
+                    removable
+                    disabled={saving}
+                    removeLabel={`إزالة مهارة ${skill.name}`}
+                    onRemove={() => removeDraftSkill(skill)}
                   />
                 </li>
               ))}

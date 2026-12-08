@@ -1,25 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { App, Upload } from "antd";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
-import { candidatesQuery, confirmedSkillsQuery, extractCv, getCandidates } from "../api/liveCvApi.js";
-import { canUploadFirstCv, claimFirstCvUpload, cvUploadStatus, markCvUpload, validateCvFile } from "../services/liveCvEligibility.js";
-import { invalidateConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
+import { candidatesQuery, extractCv } from "../api/liveCvApi.js";
+import { validateCvFile, withCvUploadLock } from "../services/liveCvEligibility.js";
 
 export function useLiveCvUpload(onReview) {
   const { apiRequest, studentQueryKey, studentId, patch } = useNaqlah();
   const { message } = App.useApp();
   const client = useQueryClient();
   const options = candidatesQuery(studentQueryKey, apiRequest);
-  const candidates = useQuery(options);
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState("");
   const active = useRef(null);
+  const currentStudentId = useRef(studentId);
   useEffect(() => () => active.current?.abort(), []);
+  useLayoutEffect(() => {
+    if (currentStudentId.current === studentId) return;
+    currentStudentId.current = studentId;
+    active.current?.abort();
+    active.current = null;
+    setFile(null);
+    setFeedback("");
+    setLoading(false);
+  }, [studentId]);
 
-  const status = cvUploadStatus(studentId);
-  const allowed = Boolean(apiRequest && candidates.isSuccess && canUploadFirstCv(status, candidates.data));
+  const allowed = Boolean(apiRequest);
 
   function accept(nextFile) {
     if (!allowed || active.current) return Upload.LIST_IGNORE;
@@ -40,41 +47,31 @@ export function useLiveCvUpload(onReview) {
     active.current = controller;
     setLoading(true);
     setFeedback("");
-    let sending = false;
     try {
-      const current = await getCandidates(apiRequest, signal);
-      signal.throwIfAborted();
-      client.setQueryData(options.queryKey, current);
-      const claim = await claimFirstCvUpload(studentId, current, signal);
-      if (claim === "blocked") {
-        setFeedback("لا يمكن رفع سيرة جديدة قبل التحقق من حالة السيرة الحالية.");
-        return;
-      }
-      if (claim === "storage-error") {
-        setFeedback("تعذّر حفظ حالة الرفع الآمن في هذا المتصفح. حاول مرة أخرى.");
-        return;
-      }
-
-      sending = true;
-      const extracted = await extractCv(apiRequest, file, signal);
-      signal.throwIfAborted();
-      markCvUpload(studentId, "uploaded");
-      patch({ cv: file.name });
-      await client.cancelQueries({ queryKey: options.queryKey, exact: true });
-      if (signal.aborted) return;
-      client.setQueryData(options.queryKey, [...current, ...extracted.candidates]);
-      void client.invalidateQueries({ queryKey: options.queryKey, exact: true, refetchType: "none" });
-      void invalidateConfirmedSkillQueries(client, studentQueryKey, apiRequest);
-      setFile(null);
-      onReview(extracted);
+      const result = await withCvUploadLock(studentId, signal, async () => {
+        const extracted = await extractCv(apiRequest, file, signal);
+        if (signal.aborted || currentStudentId.current !== studentId) return;
+        patch({ cv: file.name });
+        await client.cancelQueries({ queryKey: options.queryKey, exact: true });
+        if (signal.aborted || currentStudentId.current !== studentId) return;
+        client.setQueryData(options.queryKey, (previous = []) => {
+          const byId = new Map(previous.map((candidate) => [candidate.id, candidate]));
+          for (const candidate of extracted.candidates) byId.set(candidate.id, candidate);
+          return [...byId.values()];
+        });
+        void client.invalidateQueries({ queryKey: options.queryKey, exact: true });
+        setFile(null);
+        onReview(extracted);
+        message.success("تم رفع السيرة الذاتية بنجاح.");
+      });
+      if (!result.acquired) setFeedback("يجري رفع سيرة ذاتية أخرى الآن. حاول بعد انتهائه.");
     } catch (error) {
       const refused = [401, 413, 415, 422, 429].includes(error.status);
-      if (sending && refused) markCvUpload(studentId, null);
       if (signal.aborted || error.name === "AbortError" || error.status === 401) return;
 
-      if (sending && !refused) {
+      if (!refused && error.status !== 413 && error.status !== 415 && error.status !== 422) {
         void client.invalidateQueries({ queryKey: options.queryKey, exact: true });
-        setFeedback("تعذّر التأكد من نتيجة الرفع. راجع المهارات المستخرجة قبل المتابعة.");
+        setFeedback("تعذّر التأكد من نتيجة الرفع. أعد رفع الملف نفسه للتحقق أو اختر ملفًا آخر.");
       } else if ([413, 415, 422].includes(error.status)) {
         setFeedback("رفض الخادم الملف. تأكد من نوعه وحجمه أو اختر ملفًا آخر.");
       } else {
@@ -88,9 +85,7 @@ export function useLiveCvUpload(onReview) {
 
   return {
     allowed,
-    checking: candidates.isPending,
-    unavailable: candidates.isError,
-    retry: candidates.refetch,
+    unavailable: !apiRequest,
     fileName: file?.name ?? "",
     loading,
     feedback,

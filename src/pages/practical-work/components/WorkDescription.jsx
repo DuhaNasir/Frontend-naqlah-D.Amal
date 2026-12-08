@@ -19,7 +19,7 @@ export default function WorkDescription({ text }) {
   }, [text, expanded]);
 
   return (
-    <div className="mt-1 min-w-0">
+    <div className="work-card-description min-w-0">
       <p ref={preview} id={id} dir="auto"
         className={`small whitespace-pre-wrap leading-5 text-start [overflow-wrap:anywhere] ${expanded ? "" : "max-h-[3lh] overflow-hidden"}`}>
         {text}

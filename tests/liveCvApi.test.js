@@ -3,18 +3,20 @@ import test from "node:test";
 import { QueryClient } from "@tanstack/react-query";
 import { createApiClient } from "../src/shared/api/apiClient.js";
 import {
-  candidatesQuery, confirmedSkillsQuery, extractCv, pendingCandidates, submitCandidateDecisions,
+  buildCvCandidateDecisions, candidatesQuery, confirmedSkillsQuery, extractCv,
+  pendingCandidates, pendingCvReviews, submitCandidateDecisions,
 } from "../src/pages/auth/api/liveCvApi.js";
-import { canUploadFirstCv, cvUploadStatus, markCvUpload, recordCvRegistration, validateCvFile } from "../src/pages/auth/services/liveCvEligibility.js";
+import { validateCvFile, withCvUploadLock } from "../src/pages/auth/services/liveCvEligibility.js";
 import { confirmedSkillQueries, refreshConfirmedSkillQueries } from "../src/shared/api/confirmedSkillCache.js";
 
-const row = (id, status = "pending", source = 22) => ({
+const row = (id, status = "pending", source = 22, sourceType = "cv") => ({
   candidate_id: id,
   skill_id: id + 100,
   skill_name: "Git",
   status,
   state: "extracted",
   source_id: source,
+  source_type: sourceType,
 });
 const file = new File(["sample"], "resume.pdf", { type: "application/pdf" });
 
@@ -23,7 +25,7 @@ test("the shared client sends multipart without adding a header and still serial
   const calls = [];
   const request = createApiClient("https://api.example.test", async (url, options) => {
     calls.push({ url, ...options });
-    return Response.json({ data: { source_id: 22, candidates: [row(1)] } });
+    return Response.json({ data: { source_id: 22, source_type: "cv", candidates: [row(1)] } });
   });
   const token = "synthetic-auth-fixture";
   const protectedRequest = (path, options) => request(path, { ...options, token }).then(({ payload }) => payload);
@@ -44,15 +46,36 @@ test("the shared client sends multipart without adding a header and still serial
 });
 
 test("extraction supports empty results and propagates validation and uncertain failures", async () => {
-  assert.deepEqual(await extractCv(async () => ({ data: { source_id: 22, candidates: [] } }), file),
+  assert.deepEqual(await extractCv(async () => ({ data: { source_id: 22, source_type: "cv", candidates: [] } }), file),
     { sourceId: "22", candidates: [] });
-  await assert.rejects(extractCv(async () => ({ data: { candidates: [] } }), file), { code: "response" });
+  await assert.rejects(extractCv(async () => ({ data: { source_id: 22, candidates: [] } }), file), { code: "response" });
+  await assert.rejects(extractCv(async () => ({ data: { source_id: 22, source_type: "practical_work", candidates: [] } }), file), { code: "response" });
 
   const request = createApiClient("https://api.example.test", async () => Response.json({
     errors: { file: ["Test error"] },
   }, { status: 422 }));
   await assert.rejects(extractCv(request, file), { code: "validation", fields: ["file"] });
   await assert.rejects(extractCv(async () => { throw new Error("offline"); }, file), /offline/);
+});
+
+test("identical CV re-upload keeps the backend source ID and its confirmed and rejected decisions", async () => {
+  let calls = 0;
+  const response = {
+    data: {
+      source_id: 22,
+      source_type: "cv",
+      candidates: [row(1, "confirmed"), row(2, "rejected")],
+    },
+  };
+  const request = async () => { calls += 1; return response; };
+  const first = await extractCv(request, file);
+  const second = await extractCv(request, file);
+  assert.equal(calls, 2);
+  assert.equal(second.sourceId, first.sourceId);
+  assert.deepEqual(second.candidates.map(({ id, status }) => ({ id, status })), [
+    { id: "1", status: "confirmed" },
+    { id: "2", status: "rejected" },
+  ]);
 });
 
 test("LIVE file validation accepts PDF, DOCX and TXT up to five MiB", () => {
@@ -91,6 +114,36 @@ test("direct entry and refresh load authoritative data under each student's quer
   assert.equal(candidatesQuery(null, null).enabled, false);
 });
 
+test("CV review is scoped to its CV source and candidate IDs, excluding colliding work and older CV sources", () => {
+  const current = [
+    { id: "1", skillId: "101", sourceId: "22", sourceType: "cv", status: "pending", state: "extracted" },
+    { id: "2", skillId: "102", sourceId: "22", sourceType: "cv", status: "pending", state: "extracted" },
+    { id: "3", skillId: "103", sourceId: "22", sourceType: "practical_work", status: "pending", state: "extracted" },
+    { id: "4", skillId: "104", sourceId: "21", sourceType: "cv", status: "pending", state: "extracted" },
+    { id: "5", skillId: "105", sourceId: "22", sourceType: "cv", status: "rejected", state: "rejected" },
+  ];
+  assert.deepEqual(pendingCandidates(current, "22", ["1", "2", "3"]).map(({ id }) => id), ["1", "2"]);
+  assert.deepEqual(pendingCvReviews(current), [
+    { sourceId: "22", candidateIds: ["1", "2"] },
+    { sourceId: "21", candidateIds: ["4"] },
+  ]);
+});
+
+test("CV decisions associate already-confirmed skills without showing them again and preserve prior decisions", () => {
+  const current = [
+    { id: "1", skillId: "101", sourceId: "22", sourceType: "cv", status: "pending", state: "extracted" },
+    { id: "2", skillId: "102", sourceId: "22", sourceType: "cv", status: "pending", state: "extracted" },
+    { id: "3", skillId: "103", sourceId: "22", sourceType: "cv", status: "confirmed", state: "confirmed" },
+    { id: "4", skillId: "104", sourceId: "22", sourceType: "cv", status: "rejected", state: "rejected" },
+    { id: "5", skillId: "105", sourceId: "22", sourceType: "practical_work", status: "pending", state: "extracted" },
+  ];
+  const decisions = buildCvCandidateDecisions(current, { sourceId: "22", candidateIds: ["1", "2", "3", "4", "5"] },
+    [{ id: "101", name: "Python" }, { id: "999", name: "HTML" }], new Map([["2", false]]));
+  assert.deepEqual([...decisions], [["1", true], ["2", false]]);
+  assert.deepEqual([...buildCvCandidateDecisions(current, { sourceId: "22", candidateIds: ["3", "4"] },
+    [{ id: "101", name: "Python" }])], []);
+});
+
 test("explicit draft decisions POST without a body and retries skip completed decisions", async () => {
   const decisions = new Map([["1", true], ["2", false], ["3", true], ["4", true]]);
   const current = () => [
@@ -122,43 +175,23 @@ test("explicit draft decisions POST without a body and retries skip completed de
   assert.deepEqual(saved, ["1", "2"]);
 });
 
-test("the CV guard requires fresh registration proof and blocks existing or uncertain uploads", () => {
-  const storageFactory = () => {
-    const values = new Map();
-    return () => ({
-      getItem: (key) => values.get(key),
-      setItem: (key, value) => values.set(key, value),
-      removeItem: (key) => values.delete(key),
-    });
-  };
-  const storage = storageFactory();
-  const tab = storageFactory();
-  const current = (student, activeTab = tab) => cvUploadStatus(student, storage, activeTab);
+test("re-upload locking prevents concurrent requests but releases after success or failure", async () => {
+  let release;
+  const first = withCvUploadLock("existing-student", new AbortController().signal, () =>
+    new Promise((resolve) => { release = resolve; }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(await withCvUploadLock("existing-student", new AbortController().signal, async () => "duplicate"),
+    { acquired: false });
+  release("uploaded");
+  assert.deepEqual(await first, { acquired: true, result: "uploaded" });
 
-  assert.equal(canUploadFirstCv(current("1"), []), false);
-  recordCvRegistration("1", true, tab);
-  assert.equal(canUploadFirstCv(current("1"), []), true);
-  assert.equal(canUploadFirstCv(current("2"), []), false);
-  assert.equal(canUploadFirstCv(current("1", storageFactory()), []), false);
-  assert.equal(canUploadFirstCv(current("1"), undefined), false);
-  assert.equal(canUploadFirstCv(current("1"), [{ state: "extracted" }]), false);
-  assert.equal(canUploadFirstCv(current("1"), [{ sourceType: "cv", state: "confirmed", sourceId: "4" }]), false);
-  assert.equal(canUploadFirstCv(current("1"), [{ sourceType: "practical_work", state: "confirmed", sourceId: "5" }]), true);
-  assert.equal(canUploadFirstCv(current("1"), [
-    { sourceType: "practical_work", state: "confirmed", sourceId: "5" },
-    { sourceType: "cv", state: "rejected", sourceId: "4" },
-  ]), false);
-  assert.equal(canUploadFirstCv("unknown", []), false);
-  markCvUpload("1", "attempted", storage);
-  assert.equal(canUploadFirstCv(current("1"), []), false);
-  markCvUpload("1", null, storage);
-  assert.equal(canUploadFirstCv(current("1"), []), true);
-  markCvUpload("1", "uploaded", storage);
-  assert.equal(canUploadFirstCv(current("1"), []), false);
-
-  recordCvRegistration("2", true, tab);
-  recordCvRegistration("2", false, tab);
-  assert.equal(canUploadFirstCv(current("2"), []), false);
+  await assert.rejects(withCvUploadLock("existing-student", new AbortController().signal, async () => {
+    throw new Error("ambiguous network failure");
+  }), /ambiguous network failure/);
+  assert.deepEqual(await withCvUploadLock("existing-student", new AbortController().signal, async () => "retry"),
+    { acquired: true, result: "retry" });
+  assert.deepEqual(await withCvUploadLock("unknown-history-student", new AbortController().signal, async () => "upload"),
+    { acquired: true, result: "upload" });
 });
 
 test("shared confirmed-skill refresh updates Profile and Practical Work caches without crossing students", async (t) => {
@@ -166,7 +199,7 @@ test("shared confirmed-skill refresh updates Profile and Practical Work caches w
   t.after(() => client.clear());
   const scope = ["live-student", 31];
   const otherScope = ["live-student", 32];
-  let names = ["Git"];
+  let names = ["Python", "HTML"];
   const request = async (path) => path.endsWith("/confirmed")
     ? { data: { confirmed: names.map((name, index) => ({ skill_id: index + 1, skill_name: name })) } }
     : { confirmed_skills: names };
@@ -177,14 +210,14 @@ test("shared confirmed-skill refresh updates Profile and Practical Work caches w
   await Promise.all(queries.map((query) => client.fetchQuery(query)));
   await Promise.all(other.map((query) => client.fetchQuery(query)));
 
-  names = ["Git", "Python"];
+  names = ["Python", "HTML", "React"];
   await refreshConfirmedSkillQueries(client, scope, request);
   assert.deepEqual(client.getQueryData(queries[0].queryKey).map(({ name }) => name), names);
   assert.deepEqual(client.getQueryData(queries[1].queryKey), names);
-  assert.deepEqual(client.getQueryData(other[0].queryKey).map(({ name }) => name), ["Git"]);
+  assert.deepEqual(client.getQueryData(other[0].queryKey).map(({ name }) => name), ["Python", "HTML"]);
 
-  // A rejected candidate is not part of the authoritative confirmed collection.
-  names = ["Git"];
+  // Existing confirmations remain in the server-authoritative collection.
+  names = ["Python", "HTML"];
   await refreshConfirmedSkillQueries(client, scope, request);
-  assert.deepEqual(client.getQueryData(queries[1].queryKey), ["Git"]);
+  assert.deepEqual(client.getQueryData(queries[1].queryKey), ["Python", "HTML"]);
 });

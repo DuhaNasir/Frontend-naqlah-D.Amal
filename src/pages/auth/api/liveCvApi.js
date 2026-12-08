@@ -17,7 +17,7 @@ function rows(payload, ...keys) {
   return list;
 }
 
-function candidate(row, sourceId) {
+function candidate(row, sourceId, sourceType) {
   const candidateId = id(row?.candidate_id);
   const skillId = id(row?.skill_id ?? row?.skill?.skill_id ?? row?.skill?.id);
   const name = skillName(row);
@@ -30,7 +30,7 @@ function candidate(row, sourceId) {
     skillId,
     name: name.trim(),
     sourceId: id(row.source_id) ?? sourceId ?? null,
-    sourceType: row.source_type ?? row.source?.type ?? null,
+    sourceType: row.source_type ?? row.source?.type ?? sourceType ?? null,
     source: typeof row.source_name === "string" ? row.source_name : "",
     status: row.status,
     state: row.state,
@@ -42,10 +42,15 @@ export async function extractCv(request, file, signal) {
   body.append("file", file);
   const payload = await request("/api/skill-extraction/cv", { method: "POST", body, signal });
   const sourceId = id(payload?.data?.source_id);
-  if (!sourceId || payload.success === false || !Array.isArray(payload.data.candidates)) {
+  const sourceType = payload?.data?.source_type;
+  if (!sourceId || sourceType !== "cv" || payload.success === false || !Array.isArray(payload.data.candidates)) {
     throw failedResponse();
   }
-  return { sourceId, candidates: payload.data.candidates.map((row) => candidate(row, sourceId)) };
+  const candidates = payload.data.candidates.map((row) => candidate(row, sourceId, sourceType));
+  if (candidates.some((row) => row.sourceId !== sourceId || row.sourceType !== sourceType)) {
+    throw failedResponse();
+  }
+  return { sourceId, candidates };
 }
 
 export async function getCandidates(request, signal) {
@@ -75,10 +80,43 @@ function skillQuery(scope, key, load, request) {
 export const candidatesQuery = (scope, request) => skillQuery(scope, "candidates", getCandidates, request);
 export const confirmedSkillsQuery = (scope, request) => skillQuery(scope, "confirmed", getConfirmed, request);
 
-export function pendingCandidates(candidates, sourceId, candidateIds = []) {
+export function candidatesInCvScope(candidates, sourceId, candidateIds) {
+  const sourceScoped = sourceId != null || candidateIds != null;
   return candidates.filter((row) =>
-    row.status === "pending" && row.state === "extracted" &&
-    (!sourceId || row.sourceId === sourceId || candidateIds.includes(row.id)));
+    (!sourceScoped || (
+      row.sourceType === "cv" &&
+      (sourceId == null || row.sourceId === String(sourceId)) &&
+      (candidateIds == null || candidateIds.includes(row.id))
+    )));
+}
+
+export function pendingCandidates(candidates, sourceId, candidateIds) {
+  return candidatesInCvScope(candidates, sourceId, candidateIds)
+    .filter((row) => row.status === "pending" && row.state === "extracted");
+}
+
+export function pendingCvReviews(candidates) {
+  const groups = new Map();
+  for (const row of candidates) {
+    if (row.sourceType !== "cv" || row.status !== "pending" || row.state !== "extracted") continue;
+    const sourceId = row.sourceId ?? null;
+    const key = sourceId ?? "legacy-cv";
+    const group = groups.get(key) ?? { sourceId, candidateIds: [] };
+    group.candidateIds.push(row.id);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+export function buildCvCandidateDecisions(current, { sourceId, candidateIds } = {}, confirmedSkills = [], selections = new Map()) {
+  const scoped = sourceId != null || candidateIds != null;
+  const confirmedIds = new Set(confirmedSkills.map(({ id }) => String(id)));
+  const decisions = new Map();
+  for (const row of pendingCandidates(current, sourceId, candidateIds)) {
+    if (scoped && confirmedIds.has(row.skillId)) decisions.set(row.id, true);
+    else if (selections.has(row.id)) decisions.set(row.id, selections.get(row.id));
+  }
+  return decisions;
 }
 
 export async function submitCandidateDecisions(request, current, selections, signal, onSaved) {
@@ -90,6 +128,6 @@ export async function submitCandidateDecisions(request, current, selections, sig
       signal,
     });
     if (result?.success === false) throw failedResponse();
-    onSaved(candidate.id);
+    onSaved?.(candidate.id);
   }
 }
