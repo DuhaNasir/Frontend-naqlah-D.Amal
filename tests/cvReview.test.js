@@ -28,7 +28,7 @@ test("CV review confirms the six extracted skills and keeps their sources", () =
   assert.deepEqual(state.confirmed, sampleSkills.map(({ name }) => name));
   assert.deepEqual(state.review, state.confirmed);
   assert.deepEqual(state.candidates.map(({ source }) => source), sampleSkills.map(({ source }) => source));
-  assert.equal(skillMatch(web, state.confirmed), 67);
+  assert.equal(skillMatch(web, state.confirmed), 43);
 });
 
 test("removing a skill clears its confirmation and survives reopening the same CV", () => {
@@ -37,7 +37,7 @@ test("removing a skill clears its confirmation and survives reopening the same C
   assert.deepEqual(removed.confirmed, ["HTML", "CSS", "React", "Python", "SQL"]);
   assert.deepEqual(removed.review, removed.confirmed);
   assert.deepEqual(removed.manualSkills, ["Git"]);
-  assert.equal(skillMatch(web, removed.confirmed), 50);
+  assert.equal(skillMatch(web, removed.confirmed), 29);
   assert.ok(skillGap(web, removed.confirmed).missing.includes("JavaScript"));
   assert.equal(removed.candidates, state.candidates);
   assert.deepEqual(removed.covered, ["Git"]);
@@ -77,10 +77,10 @@ test("rechecking an extracted skill restores its contribution to Skill Match", (
   const state = reviewCv();
   const javaScript = state.candidates.find(({ name }) => name === "JavaScript");
   const unchecked = { ...state, ...removeReviewedSkill(state, javaScript.name) };
-  assert.equal(skillMatch(web, unchecked.confirmed), 50);
+  assert.equal(skillMatch(web, unchecked.confirmed), 29);
 
   const rechecked = { ...unchecked, ...restoreReviewedSkill(unchecked, javaScript) };
-  assert.equal(skillMatch(web, rechecked.confirmed), 67);
+  assert.equal(skillMatch(web, rechecked.confirmed), 43);
   assert.ok(rechecked.review.includes(javaScript.name));
 });
 

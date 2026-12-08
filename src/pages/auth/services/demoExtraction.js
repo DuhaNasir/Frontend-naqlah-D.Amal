@@ -1,3 +1,4 @@
+import snapshot from "./mockSkillDictionary.json" with { type: "json" };
 import { allSkills } from "../../careers/services/careerCatalog.js";
 
 export const sampleSkills = [
@@ -12,6 +13,13 @@ export const sampleSkills = [
 export const previouslyConfirmedSource = "مؤكدة سابقًا";
 export const manualSkillSource = "أضفتها يدويًا";
 export const skillKey = (name) => name.trim().toLowerCase();
+const mockCanonicalLookup = new Map(snapshot.skills.map((name) => [skillKey(name), name]));
+const mockAliasLookup = new Map(snapshot.aliases.map(({ alias, canonical }) => [skillKey(alias), canonical]));
+// Stable display spellings already used in MOCK examples and fixtures. This is
+// a presentation map only; recognition and identity still use normalized keys.
+const frontendSkillNames = new Map([
+  ["git", "Git"], ["pandas", "Pandas"], ["rest apis", "REST APIs"], ["node.js", "Node.js"],
+]);
 
 // This prepares illustrative results only. No file content is read or sent to a server.
 export function mergeCandidates(existing, additions) {
@@ -28,7 +36,21 @@ export function mergeCandidates(existing, additions) {
 }
 export function canonicalSkill(name) {
   const key = skillKey(name);
-  return allSkills.find((skill) => skillKey(skill) === key) || name.trim();
+  return allSkills.find((skill) => skillKey(skill) === key)
+    || frontendSkillNames.get(key)
+    || sampleSkills.find((skill) => skillKey(skill.name) === key)?.name
+    || name.trim();
+}
+
+export function canonicalMockSkill(name) {
+  const key = skillKey(name);
+  const canonical = mockAliasLookup.get(key) ?? mockCanonicalLookup.get(key);
+  if (!canonical) return name.trim();
+  const canonicalKey = skillKey(canonical);
+  return allSkills.find((skill) => skillKey(skill) === canonicalKey)?.trim()
+    ?? frontendSkillNames.get(canonicalKey)
+    ?? sampleSkills.find((skill) => skillKey(skill.name) === canonicalKey)?.name
+    ?? canonical;
 }
 
 export function prepareCvReview(state, results) {
@@ -38,12 +60,15 @@ export function prepareCvReview(state, results) {
       .filter((skill) => typeof skill?.name === "string" && skill.name.trim())
       .map((skill) => ({
         ...skill,
-        name: canonicalSkill(skill.name),
+        name: canonicalMockSkill(skill.name),
         fromCv: true,
       })),
   );
   const reviewed = new Set(
     state.cvReview && state.cvReview.file === state.cv ? state.cvReview.skills : [],
+  );
+  const rejected = new Set(
+    state.cvReview && state.cvReview.file === state.cv ? state.cvReview.rejected ?? [] : [],
   );
   const confirmed = new Map(state.confirmed.map((name) => [skillKey(name), name]));
   const workOnly = Array.isArray(state.workOnlyConfirmed) ? new Set(state.workOnlyConfirmed) : null;
@@ -53,6 +78,7 @@ export function prepareCvReview(state, results) {
     if (!reviewed.has(key) || confirmed.has(key)) {
       confirmed.set(key, name);
       workOnly?.delete(key);
+      rejected.delete(key);
     }
     reviewed.add(key);
   }
@@ -63,7 +89,7 @@ export function prepareCvReview(state, results) {
     ({ name, source }) => source === "عمل تطبيقي" && !extractedKeys.has(skillKey(name)),
   );
   return {
-    cvReview: { file: state.cv, skills: [...reviewed] },
+    cvReview: { file: state.cv, skills: [...reviewed], ...(rejected.size && { rejected: [...rejected] }) },
     candidates: mergeCandidates(
       [...extracted, ...workCandidates],
       names.map((name) => ({ name, source: previouslyConfirmedSource })),
@@ -94,6 +120,13 @@ export function removeReviewedSkill(state, name) {
     ...(fromCurrentCv && !reviewedKeys.includes(key) && {
       cvReview: { file: state.cv, skills: [...reviewedKeys, key] },
     }),
+    ...(fromCurrentCv && {
+      cvReview: {
+        file: state.cv,
+        skills: [...new Set([...reviewedKeys, key])],
+        rejected: [...new Set([...(cvReview?.rejected ?? []), key])],
+      },
+    }),
     confirmed: state.confirmed.filter(keep),
     review: state.review.filter(keep),
     ...(Array.isArray(state.workOnlyConfirmed) && {
@@ -109,5 +142,5 @@ export function prepareConcepts(text) {
     .split(/[,،;\n]/)
     .map((value) => value.trim())
     .filter(Boolean);
-  return [...new Set(parts.map(canonicalSkill))].slice(0, 30);
+  return [...new Set(parts.map(canonicalMockSkill))].slice(0, 30);
 }
