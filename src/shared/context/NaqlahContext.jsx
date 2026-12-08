@@ -7,9 +7,11 @@ import {
   useState,
 } from "react";
 import { App } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { confirmedSkillsQuery } from "../api/studentSkills.js";
 import { useLiveSession } from "../../pages/auth/hooks/useLiveSession.js";
 import { mockAuthEnabled } from "../../pages/auth/services/authMode.js";
-import { sampleSkills } from "../../pages/auth/services/demoExtraction.js";
+import { canonicalSkill, sampleSkills } from "../../pages/auth/services/demoExtraction.js";
 import { questionnaireReady } from "../../pages/careers/services/careerMatching.js";
 import { normalizeWorkProgress, patchWorkProgress } from "../../pages/practical-work/services/workProgress.js";
 import { applyCvSkillPatch, normalizeCvSkillState, projectCvSkillState } from "./cvSkillState.js";
@@ -172,10 +174,14 @@ function StudentProvider({ children, live }) {
   const authStatus = mockAuthEnabled
     ? (state.logged ? "authenticated" : "guest")
     : live.status;
-  const student = projectCvSkillState(mockAuthEnabled ? state : {
+  const liveSkills = useQuery(confirmedSkillsQuery(live.studentQueryKey, live.apiRequest));
+  const confirmed = [...new Set(liveSkills.data?.map(canonicalSkill))];
+  const student = mockAuthEnabled ? projectCvSkillState(state) : {
     ...state,
     logged: authStatus === "authenticated",
-  });
+    confirmed,
+    review: confirmed,
+  };
 
   async function signOut() {
     if (mockAuthEnabled) {
@@ -197,6 +203,7 @@ function StudentProvider({ children, live }) {
       setState,
       resetDemo,
       authStatus,
+      studentId: live.user?.id,
       apiRequest: live.apiRequest,
       studentQueryKey: live.studentQueryKey,
       startLiveSession: live.start,
