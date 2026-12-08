@@ -7,14 +7,17 @@ import {
   initialState,
   useNaqlah,
 } from "../../shared/context/NaqlahContext.jsx";
+import { mockAuthEnabled } from "./services/authMode.js";
+import { useLiveAuthForm } from "./hooks/useLiveAuthForm.js";
 import "./auth-mobile.css";
 
 export default function AuthPage() {
   const [params] = useSearchParams();
   const signup = params.get("mode") !== "login";
   const [form] = Form.useForm();
-  const { state, patch, setState, resetDemo } = useNaqlah();
+  const { state, patch, setState, resetDemo, startLiveSession } = useNaqlah();
   const navigate = useNavigate();
+  const live = useLiveAuthForm(signup, form, startLiveSession, navigate);
   const submit = (values) => {
     if (signup) {
       setState({
@@ -41,7 +44,7 @@ export default function AuthPage() {
             aria-selected={signup}
             className={signup ? "active" : ""}
             onClick={() => {
-              form.resetFields();
+              live.reset();
               navigate("/auth");
             }}
           >
@@ -53,7 +56,7 @@ export default function AuthPage() {
             aria-selected={!signup}
             className={!signup ? "active" : ""}
             onClick={() => {
-              form.resetFields();
+              live.reset();
               navigate("/auth?mode=login");
             }}
           >
@@ -72,7 +75,7 @@ export default function AuthPage() {
         <Form
           form={form}
           layout="vertical"
-          onFinish={submit}
+          onFinish={mockAuthEnabled ? submit : live.submit}
           requiredMark={false}
           className="mt24"
         >
@@ -142,7 +145,26 @@ export default function AuthPage() {
               autoComplete={signup ? "new-password" : "current-password"}
             />
           </Form.Item>
-          <Button htmlType="submit" className="full">
+          {!mockAuthEnabled && signup && (
+            <Form.Item
+              name="passwordConfirmation"
+              label="تأكيد كلمة المرور"
+              dependencies={["password"]}
+              rules={[
+                { required: true, message: "أعد كتابة كلمة المرور." },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || value === getFieldValue("password")) return Promise.resolve();
+                    return Promise.reject(new Error("تأكد من تطابق كلمتي المرور."));
+                  },
+                }),
+              ]}
+            >
+              <Input.Password autoComplete="new-password" />
+            </Form.Item>
+          )}
+          {live.feedback && <p role="alert" className="auth-note">{live.feedback}</p>}
+          <Button htmlType="submit" className="full" loading={live.submitting}>
             {signup ? "إنشاء الحساب والمتابعة" : "الدخول إلى لوحة التحكم"}
           </Button>
           {signup && (

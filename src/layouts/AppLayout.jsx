@@ -45,7 +45,7 @@ export default function AppLayout() {
     setDrawerOpen(false);
     requestAnimationFrame(() => toggle.current?.focus());
   };
-  const { state, patch } = useNaqlah();
+  const { state, signOut, signingOut } = useNaqlah();
   const { name, avatar } = useProfileAvatar();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -121,9 +121,9 @@ export default function AppLayout() {
             </Tooltip>
             <Tooltip title="تسجيل الخروج">
               <button
-                onClick={() => {
-                  patch({ logged: false });
-                  navigate("/");
+                disabled={signingOut}
+                onClick={async () => {
+                  if (await signOut()) navigate("/");
                 }}
                 aria-label="تسجيل الخروج"
               >
