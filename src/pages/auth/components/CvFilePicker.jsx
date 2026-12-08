@@ -1,7 +1,7 @@
 import { Upload } from "antd";
 import Icon from "../../../shared/components/Icon.jsx";
 
-export default function CvFilePicker({ fileName, accept, removeFile }) {
+export default function CvFilePicker({ fileName, accept, removeFile, live = false, disabled = false }) {
   return (
     <>
       {fileName ? (
@@ -9,12 +9,13 @@ export default function CvFilePicker({ fileName, accept, removeFile }) {
           <Icon name="file" size={30} />
           <div>
             <strong dir="auto">{fileName}</strong>
-            <p className="small">جاهزة لتجربة مراجعة المهارات</p>
+            <p className="small">{live ? "جاهزة لمراجعة المهارات" : "جاهزة لتجربة مراجعة المهارات"}</p>
           </div>
           <button
             className="icon-btn shrink-0"
             style={{ marginInlineStart: "auto" }}
             onClick={removeFile}
+            disabled={disabled}
             aria-label="إزالة السيرة"
           >
             <Icon name="close" size={16} />
@@ -23,6 +24,8 @@ export default function CvFilePicker({ fileName, accept, removeFile }) {
       ) : (
         <Upload.Dragger
           beforeUpload={accept}
+          accept={live ? ".pdf,.docx,.txt" : undefined}
+          disabled={disabled}
           showUploadList={false}
           multiple={false}
           className="cv-dragger"
@@ -32,7 +35,7 @@ export default function CvFilePicker({ fileName, accept, removeFile }) {
           </span>
           <h3>اسحب سيرتك هنا أو اختر ملفًا</h3>
           <p className="small mt-1">
-            ارفق سيرتك الذاتية باللغة الأنجليزية
+            {live ? "PDF أو DOCX أو TXT، حتى 5 MB" : "ارفق سيرتك الذاتية باللغة الأنجليزية"}
           </p>
           <span className="btn primary mt-3">
             اختيار سيرة ذاتية <Icon name="plus" size={16} />
