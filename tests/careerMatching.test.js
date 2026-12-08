@@ -9,12 +9,11 @@ import {
   skillMatch,
 } from "../src/pages/careers/services/careerMatching.js";
 import {
-  prerequisite,
-  roadmapStages,
+  mockRoadmap,
+  roadmapView,
 } from "../src/pages/roadmap/services/roadmapService.js";
 
-const career = (id) =>
-  careerPaths.find((path) => path.id === id);
+const career = (id) => careerPaths.find((path) => path.id === id);
 
 const state = () => ({
   confirmed: [],
@@ -85,7 +84,7 @@ test("all questions are required; unknown answers are excluded rather than score
       ...state(),
       interests: answers,
     }),
-    null,
+    null
   );
 
   assert.equal(rankCareers(current).at(-1).id, "network");
@@ -99,37 +98,71 @@ test("review candidates and duplicate skills cannot inflate a confirmed match", 
   };
 
   assert.equal(skillMatch(career("web"), current.confirmed), 14);
-  assert.deepEqual(
-    skillGap(career("web"), current.confirmed).matched,
-    ["HTML"],
-  );
+  assert.deepEqual(skillGap(career("web"), current.confirmed).matched, [
+    "HTML",
+  ]);
 });
 
-test("path changes preserve completion records and shared completed prerequisites", () => {
+test("path changes preserve local completion records and server completion history", () => {
   const completed = {
-    "concept:Git": {
-      title: "Git",
-      pathName: "تطوير البرمجيات والويب",
-      skills: ["Git"],
+    "concept:Testing": {
+      title: "Testing",
+      skills: ["Testing"],
     },
   };
 
-  const current = { ...state(), path: "devops", completed };
-  roadmapStages(current);
+  const current = {
+    ...state(),
+    path: "web",
+    completed,
+  };
+
+  const web = roadmapView(mockRoadmap(current));
+
+  const mobileState = {
+    ...current,
+    path: "mobile",
+  };
+
+  const mobilePayload = mockRoadmap(mobileState);
+  const mobile = roadmapView(mobilePayload);
+
+  assert.equal(web.roadmap.path_id, "web");
+  assert.equal(mobile.roadmap.path_id, "mobile");
+
+  assert.ok(web.items.some((item) => item.title === "Testing"));
+  assert.ok(mobile.items.some((item) => item.title === "Testing"));
 
   assert.equal(current.completed, completed);
-  assert.equal(current.completed["concept:Git"].title, "Git");
+  assert.equal(mobileState.completed, completed);
 
-  assert.equal(
-    prerequisite("concept:Docker", {
-      ...current,
-      completed: {
-        ...completed,
-        "concept:Linux": { title: "Linux" },
-      },
-    }),
-    undefined,
-  );
+  assert.deepEqual(completed, {
+    "concept:Testing": {
+      title: "Testing",
+      skills: ["Testing"],
+    },
+  });
+
+  const completedItem = {
+    item_id: 17,
+    skill_id: 5,
+    title: "Testing",
+    status: "completed",
+  };
+
+  const adapted = roadmapView({
+    roadmap: {
+      ...mobilePayload.roadmap,
+      mainSkills: mobilePayload.roadmap.mainSkills.filter(
+        (item) => item.title !== "Testing"
+      ),
+      completedActivities: [completedItem],
+    },
+  });
+
+  assert.deepEqual(adapted.history, [completedItem]);
+  assert.equal(adapted.history[0].item_id, 17);
+  assert.ok(!adapted.items.some((item) => item.title === "Testing"));
 });
 
 test("synthetic web student has expected skill match and gap", () => {
@@ -197,15 +230,9 @@ test("shared skill contributes to every relevant career", () => {
   assert.equal(skillMatch(career("web"), confirmed), 14);
   assert.equal(skillMatch(career("mobile"), confirmed), 25);
 
-  assert.deepEqual(
-    skillGap(career("web"), confirmed).matched,
-    ["Testing"],
-  );
+  assert.deepEqual(skillGap(career("web"), confirmed).matched, ["Testing"]);
 
-  assert.deepEqual(
-    skillGap(career("mobile"), confirmed).matched,
-    ["Testing"],
-  );
+  assert.deepEqual(skillGap(career("mobile"), confirmed).matched, ["Testing"]);
 });
 
 test("student with all required skills has full match and no gap", () => {
