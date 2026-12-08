@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 import { App } from "antd";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { profileQuery, syncAuthenticatedProfile } from "../../pages/profile/api/profileApi.js";
 import { useLiveSession } from "../../pages/auth/hooks/useLiveSession.js";
 import { mockAuthEnabled } from "../../pages/auth/services/authMode.js";
 import { sampleSkills } from "../../pages/auth/services/demoExtraction.js";
@@ -94,6 +96,14 @@ export function NaqlahProvider({ children }) {
 
 function StudentProvider({ children, live }) {
   const { message } = App.useApp();
+  const queryClient = useQueryClient();
+  const scope = live.studentQueryKey;
+  const profile = useQuery(profileQuery(scope, live.apiRequest, live.user?.id));
+
+  useEffect(() => {
+    if (scope && profile.data) syncAuthenticatedProfile(queryClient, scope, profile.data);
+  }, [profile.data, queryClient, scope]);
+
   const [progress] = useState(() => mockAuthEnabled
     ? createPrototypeProgress(readState(), (snapshot) => {
       localStorage.setItem(prototypeProgressKey, JSON.stringify(snapshot));
@@ -172,8 +182,13 @@ function StudentProvider({ children, live }) {
   const authStatus = mockAuthEnabled
     ? (state.logged ? "authenticated" : "guest")
     : live.status;
+  const identity = profile.data ?? live.user;
   const student = projectCvSkillState(mockAuthEnabled ? state : {
     ...state,
+    name: identity?.name ?? "",
+    email: identity?.email ?? "",
+    major: identity?.major ?? "",
+    avatar: identity?.avatar ?? "",
     logged: authStatus === "authenticated",
   });
 
@@ -197,6 +212,7 @@ function StudentProvider({ children, live }) {
       setState,
       resetDemo,
       authStatus,
+      profile,
       apiRequest: live.apiRequest,
       studentQueryKey: live.studentQueryKey,
       startLiveSession: live.start,
