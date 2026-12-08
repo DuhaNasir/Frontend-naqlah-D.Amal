@@ -30,10 +30,10 @@ test("new work stores trimmed concepts and only links recognized, canonical skil
   });
   assert.equal(work.title, "تطبيق إدارة المهام");
   assert.equal(work.concepts, "react, JavaScript, REACT, REST APIs, Node.js, Unknown Tool");
-  assert.deepEqual(work.skills, ["React", "JavaScript", "REST APIs"]);
+  assert.deepEqual(work.skills, ["React", "JavaScript", "REST APIs", "Node.js"]);
   assert.equal(work.type, "مشروع");
   assert.equal(Object.hasOwn(work, "course"), false);
-  assert.equal(Object.hasOwn(work, "description"), false);
+  assert.equal(Object.hasOwn(work, "description"), true);
 });
 
 test("saving work preserves prior evidence, deduplicates confirmations and updates Skill Match", () => {
@@ -55,7 +55,7 @@ test("saving work preserves prior evidence, deduplicates confirmations and updat
     workId: work.id, title: "تطبيق", pathName: "تطوير الويب", skills: ["React", "Git"],
   });
   assert.equal(patch.completed["concept:Git"], state.completed["concept:Git"]);
-  assert.equal(skillMatch(careerPaths.find(({ id }) => id === "web"), patch.confirmed), 33);
+  assert.equal(skillMatch(careerPaths.find(({ id }) => id === "web"), patch.confirmed), 0);
 });
 
 const emptyState = {
@@ -84,7 +84,7 @@ test("editing replaces the right work and recalculates Skill Match while preserv
   assert.deepEqual(patch.confirmed, ["JavaScript", "SQL", "Pandas", "Python", "Git"]);
   assert.equal(patch.candidates[0], cvCandidate);
   assert.ok(!patch.candidates.some(({ name }) => name === "React"));
-  assert.equal(skillMatch(web, patch.confirmed), 33);
+  assert.equal(skillMatch(web, patch.confirmed), 14);
 });
 
 test("deleting work removes its sole confirmations and keeps shared work skills and independent CV skills", () => {

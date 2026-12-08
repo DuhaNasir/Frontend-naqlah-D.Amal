@@ -42,7 +42,13 @@ export function normalizeCvSkillState(state) {
   const legacyCvSkills = cv ? evidence.filter(isCvCandidate).map(({ name }) => skillKey(name)) : [];
   let cvReview = null;
   if (typeof existingReview?.file === "string") {
-    cvReview = { file: existingReview.file, skills: skillNames(existingReview.skills).map(skillKey) };
+    cvReview = {
+      file: existingReview.file,
+      skills: skillNames(existingReview.skills).map(skillKey),
+      ...(Array.isArray(existingReview.rejected) && {
+        rejected: [...new Set(skillNames(existingReview.rejected).map(skillKey))],
+      }),
+    };
   } else if (legacyCvSkills.length) {
     cvReview = { file: cv, skills: [...new Set(legacyCvSkills)] };
   }

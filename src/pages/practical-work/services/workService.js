@@ -5,10 +5,10 @@ import {
   sampleSkills,
   skillKey,
 } from "../../auth/services/demoExtraction.js";
-import { allSkills } from "../../careers/services/careerCatalog.js";
+import snapshot from "../../auth/services/mockSkillDictionary.json" with { type: "json" };
 
-const recognizedSkills = new Set(allSkills);
 const practicalWorkSource = "عمل تطبيقي";
+const recognizedMockSkillKeys = new Set(snapshot.skills.map(skillKey));
 
 export const englishConceptsPattern = /^(?=.*[A-Za-z])[ -~،]+$/;
 
@@ -27,7 +27,7 @@ export function createWork({ title, type, description, concepts }, id = createWo
     ...(description !== undefined && { description: description ?? "" }),
     ...(trimmedConcepts !== undefined && {
       concepts: trimmedConcepts,
-      skills: prepareConcepts(trimmedConcepts).filter((skill) => recognizedSkills.has(skill)),
+      skills: prepareConcepts(trimmedConcepts).filter((skill) => recognizedMockSkillKeys.has(skillKey(skill))),
     }),
   };
 }
@@ -38,14 +38,19 @@ const workSkillKeys = (works) =>
 const sampleSources = new Map(sampleSkills.map(({ name, source }) => [skillKey(name), source]));
 
 function independentSkillEvidence(state) {
-  const recordedReview = state.cvReview?.skills;
-  const independent = new Set(Array.isArray(recordedReview)
-    ? recordedReview.filter((name) => typeof name === "string").map(skillKey)
-    : []);
+  const confirmed = new Set(state.confirmed.map(skillKey));
+  const rejectedCv = new Set(state.cvReview?.rejected ?? []);
+  const independent = new Set((state.cvReview?.skills ?? [])
+    .map(skillKey).filter((key) => !rejectedCv.has(key)));
+  // cvReview.skills is a reviewed-candidate ledger; rejected skills appear there too.
+  // Only currently confirmed evidence can independently support a skill.
   for (const { name, source, fromCv } of state.candidates) {
     const key = skillKey(name);
     const legacyCv = state.cv && source && sampleSources.get(key) === source;
-    if (fromCv === true || legacyCv || source === manualSkillSource) independent.add(key);
+    if (confirmed.has(key) && !rejectedCv.has(key) &&
+      (fromCv === true || legacyCv || source === manualSkillSource)) {
+      independent.add(key);
+    }
   }
   return independent;
 }
