@@ -1,7 +1,42 @@
-.work-list-card .btn.work-list-action {
-  min-height: var(--control-height);
-  padding: 6px 12px;
-  font-size: 14px;
+.practical-work-page .page-heading {
+  margin-block-end: 20px;
+}
+
+.work-list-toolbar-area {
+  margin-block-end: 28px;
+}
+
+.work-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.work-list-heading h2 {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-list-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.work-list-tools :is(.work-list-search, .ant-select) {
+  min-inline-size: 0;
+}
+
+.work-list-tools :is(.ant-input-affix-wrapper, .ant-select-selector, .btn) {
+  min-block-size: var(--control-height);
+}
+
+.work-list-tools .work-list-action {
+  white-space: nowrap;
 }
 
 .work-list-action .button-content {
@@ -13,62 +48,472 @@
   height: 16px;
 }
 
-.work-item-details .skill-chip {
-  max-width: 100%;
+.work-list-count:not(:empty) {
+  margin-block-start: 6px;
 }
 
-.work-item-details .skill-chip > :first-child {
+@media (max-width: 767px) {
+  .work-list-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .work-list-search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .work-list-tools .btn.work-list-action {
+    min-block-size: var(--control-height);
+  }
+}
+
+.work-list-pagination {
+  margin-block-start: var(--section-space);
+}
+
+.work-list-pagination .ant-pagination {
+  justify-content: center;
+  row-gap: 8px;
+}
+
+.work-card.card {
+  display: grid;
+  gap: 12px;
+  padding: clamp(20px, 2vw, 24px);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.work-card-header,
+.work-card-heading {
+  display: flex;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.work-card-header {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.work-card-heading {
+  flex: 1 1 auto;
+  gap: 10px;
+}
+
+.work-card-heading-copy {
+  min-inline-size: 0;
+}
+
+.work-card-type {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.work-card-description {
+  min-inline-size: 0;
+}
+
+@media (hover: hover) {
+  .work-card:hover {
+    border-color: color-mix(in srgb, var(--blue) 22%, var(--border));
+    box-shadow: var(--shadow), 0 3px 10px #0f172a0a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card.card {
+    transition: none;
+  }
+}
+
+.work-card-title {
+  margin-block: 3px 0;
+  font-size: clamp(16px, 2vw, 18px);
+  line-height: 1.45;
+  text-align: start;
+}
+
+.work-card-skill-section {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  margin-block-start: 2px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+
+.work-card-skill-section h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.work-card .work-actions-trigger {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border-radius: var(--r);
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.work-card .work-actions-trigger[aria-expanded="true"] {
+  background: var(--paper);
+}
+
+@media (hover: hover) {
+  .work-card .work-actions-trigger:not(:disabled):hover {
+    background: var(--paper);
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .work-card .work-actions-trigger {
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+  }
+}
+
+.work-card-skills.chips {
+  min-inline-size: 0;
+  margin: 0;
+  gap: 6px;
+}
+
+.work-card-skills:empty {
+  display: none;
+}
+
+.work-card-skills .skill-chip {
+  max-width: 100%;
+  padding: 3px 8px;
+  gap: 5px;
+}
+
+.work-card-skills .skill-chip > :first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.work-list-card > .empty {
-  border-color: #e5e7eb;
+.work-card-skills .skill-chip > :not(:first-child) {
+  flex-shrink: 0;
+}
+
+.work-list-section > .empty {
+  border-color: var(--border);
   padding: clamp(20px, 4vw, 36px) 16px;
 }
 
-.work-list-card .ant-empty {
+.work-list-section .ant-empty {
   margin: 0;
 }
 
-.work-list-card .ant-empty-image {
+.work-list-section .ant-empty-image {
   height: 44px;
   margin-block-end: 12px;
 }
 
-.work-list-card .ant-empty-image svg {
+.work-list-section .ant-empty-image svg {
   display: block;
   margin: 0 auto;
 }
 
-.work-list-card .ant-empty-description h3 {
+.work-list-section .ant-empty-description h3 {
   font-size: 16px;
 }
 
-.work-list-card .ant-empty-description p {
+.work-list-section .ant-empty-description p {
   margin-block-start: 6px;
   text-wrap: balance;
 }
 
+.work-list-heading h2 {
+  font-size: var(--section-title-size);
+}
+
 .practical-work-modal .work-editor-container {
-  padding: clamp(16px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - 24px);
+  padding: clamp(14px, 3vw, 24px);
+}
+
+.practical-work-modal .work-editor-header {
+  position: relative;
+  margin-block-end: 12px;
+  padding-inline: 36px;
+}
+
+.practical-work-modal .work-editor-header .ant-modal-title {
+  text-align: center;
+}
+
+.practical-work-modal .work-editor-body {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  max-block-size: calc(100dvh - 120px);
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior-block: contain;
+}
+
+.stepper.work-editor-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  align-items: start;
+  margin: 0 auto 16px;
+}
+
+.work-editor-steps .step-wrapper {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.work-editor-steps .step {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.work-editor-steps .step > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.work-editor-steps .step-line {
+  position: absolute;
+  z-index: 0;
+  flex: none;
+  inset-inline: 25%;
+  inset-block-start: 14px;
+  min-inline-size: 0;
+  block-size: 1px;
+  margin: 0;
+  background: var(--border);
+}
+
+@media (max-width: 767px) {
+  .stepper.work-editor-steps {
+    margin-block-end: 14px;
+  }
+
+  .work-editor-steps .step {
+    max-inline-size: 8rem;
+  }
+
+  .work-editor-steps .step b {
+    width: 24px;
+    height: 24px;
+  }
+
+  .work-editor-steps .step span {
+    font-size: 11px;
+  }
+
+  .work-editor-steps .step-line {
+    inset-block-start: 12px;
+  }
+}
+
+.work-editor-form {
+  display: grid;
+  gap: 2px;
 }
 
 .work-editor-form .ant-form-item {
-  margin-block-end: 16px;
+  margin-block-end: 8px;
 }
 
 .work-editor-form .ant-form-item-label {
   padding-block-end: 6px;
 }
 
-.work-list-heading h3 {
-  font-size: var(--section-title-size);
+.work-editor-form .ant-form-item-label > label {
+  font-weight: 600;
+}
+
+.work-editor-form :is(input.ant-input:not(.skill-entry-input), .work-type-select) {
+  min-block-size: var(--control-height);
+}
+
+.work-editor-form .work-type-select {
+  inline-size: 100%;
+}
+
+.work-editor-form .ant-form-item-extra {
+  margin-block-start: 4px;
+  line-height: 1.65;
+}
+
+.work-concept-instruction,
+.work-review-instruction,
+.work-review-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+  text-align: start;
+}
+
+.work-editable-skill-chips.work-concept-chips {
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.work-associated-skills {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 14px;
+}
+
+.work-associated-skills > p {
+  margin: 0;
+}
+
+.work-concept-error {
+  margin-block-start: 6px;
+  color: var(--red);
+}
+
+.work-concept-chips {
+  gap: 10px;
+  margin-block-start: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.work-review-content > .work-concept-chips {
+  margin-block-start: 0;
+}
+
+.work-verification-result {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.work-verification-result > h2 {
+  margin: 0;
+  text-align: center;
+}
+
+.work-verification-result > section {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.work-verification-result h3,
+.work-verification-result p {
+  margin: 0;
+}
+
+.work-verification-result h3 {
+  font-size: 15px;
+}
+
+.work-verification-chips {
+  gap: 10px;
+  margin: 0;
+}
+
+.work-unsupported-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-unsupported-skills li {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.work-review-content {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.work-verification-loading {
+  display: flex;
+  min-block-size: 12rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.work-verification-loading p {
+  margin: 0;
+}
+
+.work-editor-actions {
+  display: flex;
+  direction: rtl;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.work-editor-form .work-editor-actions {
+  display: flex;
+  direction: rtl;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.work-editor-form .work-editor-actions .btn {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  padding-inline: 13px;
+  white-space: nowrap;
 }
 
 :where(.practical-work-modal) .btn {
-  min-height: var(--control-height);
+  min-block-size: var(--control-height);
+  padding-inline: 20px;
   font-size: 14px;
+  white-space: normal;
+}
+
+@media (max-width: 767px) {
+  .practical-work-modal .work-editor-container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .work-editor-form input.ant-input {
+    font-size: 16px;
+  }
+
+  .work-editor-form .work-editor-actions .btn {
+    min-block-size: 44px;
+  }
 }
 
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {

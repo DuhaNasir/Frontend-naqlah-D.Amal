@@ -1,86 +1,151 @@
-import { Popconfirm } from "antd";
+import { useEffect, useState } from "react";
+import { Input, Pagination, Select } from "antd";
 import Button from "../../../shared/components/Button.jsx";
 import EmptyState from "../../../shared/components/EmptyState.jsx";
 import Icon from "../../../shared/components/Icon.jsx";
 import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
 import { skillKey } from "../../auth/services/demoExtraction.js";
+import { workTypeLabel, workTypes } from "../services/workEditorValues.js";
+import { allWorkTypes, filterWorks } from "../services/workFilters.js";
+import { paginateWorks, worksPerPage } from "../services/workPagination.js";
+import WorkActions from "./WorkActions.jsx";
+import WorkDescription from "./WorkDescription.jsx";
 
-export default function RegisteredWorks({ works, confirmed, onAdd, onEdit, onRemove }) {
+const typeOptions = [{ value: allWorkTypes, label: "جميع الأعمال" }, ...workTypes];
+
+export default function RegisteredWorks({ works, confirmed = [], onAdd, onEdit, onRemove, onResumeReview, deleting, busy = false }) {
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState(allWorkTypes);
+  const [requestedPage, setRequestedPage] = useState(1);
+  const filtersActive = Boolean(search.trim()) || type !== allWorkTypes;
+  const visibleWorks = filtersActive ? filterWorks(works, search, type) : works;
+  const { page, items } = paginateWorks(visibleWorks, requestedPage);
+
+  useEffect(() => {
+    if (page !== requestedPage) setRequestedPage(page);
+  }, [page, requestedPage]);
+
   const confirmedKeys = new Set(confirmed.map(skillKey));
 
+  function resetFilters() {
+    setSearch("");
+    setType(allWorkTypes);
+    setRequestedPage(1);
+  }
+
   return (
-    <section className="card work-list-card !p-4 md:!p-6 lg:!p-8">
-      <div className="work-list-heading mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:mb-4">
-        <h3>أعمالك المسجلة</h3>
-        <Button
-          icon="plus"
-          className="work-list-action"
-          onClick={onAdd}
-        >
-          إضافة عمل
-        </Button>
+    <section className="work-list-section" aria-labelledby="registered-works-heading">
+      <div className="work-list-heading mb-3">
+        <h2 id="registered-works-heading">الأعمال التطبيقية</h2>
       </div>
-      {works.length ? (
-        works.map((work) => (
-          <div className="activity-row work-list-item !flex-wrap !items-center !gap-x-4 !gap-y-3 !border-[#e5e7eb] !py-3 last:!pb-0 md:!py-4 md:last:!pb-0" key={work.id}>
-            <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-3">
-              <span className="float-icon !size-8 shrink-0 !rounded-control md:!size-9">
-                <Icon name="briefcase" size={18} />
-              </span>
-              <div className="work-item-details min-w-0 [overflow-wrap:anywhere]">
-                <h3 className="text-[16px]" dir="auto">{work.title}</h3>
-                <p>
-                  {work.type}
-                  {work.course && ` · ${work.course}`}
-                </p>
-                <div className="chips mt8">
-                  {(work.skills ?? []).map((skill) => {
-                    const confirmed = confirmedKeys.has(skillKey(skill));
-                    return (
-                      <SkillItem
-                        key={skill}
-                        name={skill}
-                        status={confirmed ? "confirmed" : "candidate"}
-                        showStatusLabel={!confirmed}
-                      />
-                    );
-                  })}
+      <div className="work-list-toolbar-area">
+        <div className="work-list-tools">
+          <Input
+                className="work-list-search"
+                allowClear
+                dir="auto"
+                aria-label="البحث في الأعمال التطبيقية"
+                placeholder="ابحث في أعمالك التطبيقية"
+                prefix={<Icon name="search" size={17} className="muted" />}
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setRequestedPage(1);
+                }}
+          />
+          <Select
+                aria-label="تصفية الأعمال حسب النوع"
+                options={typeOptions}
+                prefix={<Icon name="filter" size={17} className="muted" />}
+                styles={{ input: { minHeight: 0 } }}
+                value={type}
+                onChange={(value) => {
+                  setType(value);
+                  setRequestedPage(1);
+                }}
+          />
+          <Button
+            small
+            icon="plus"
+            className="work-list-action"
+            onClick={onAdd}
+            disabled={!onAdd || busy}
+          >
+            إضافة عمل
+          </Button>
+        </div>
+        <p className="work-list-count small" role="status">
+          {filtersActive && <>عدد النتائج: <bdi>{visibleWorks.length}</bdi></>}
+        </p>
+      </div>
+      {visibleWorks.length ? (
+        <div className="work-card-grid grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+          {items.map((work) => {
+            const cardSkills = work.skillRows ?? (work.skills ?? []).map((name) => ({
+              id: name, name, status: confirmedKeys.has(skillKey(name)) ? "confirmed" : "pending",
+            }));
+            return (
+            <article className="card work-card min-w-0" key={work.id}>
+              <header className="work-card-header">
+                <div className="work-card-heading">
+                  <span className="float-icon !size-9 shrink-0 !rounded-control">
+                    <Icon name="briefcase" size={18} />
+                  </span>
+                  <div className="work-card-heading-copy">
+                    <p className="small muted work-card-type">
+                      {workTypeLabel(work.type)}
+                      {work.course && <> · <bdi dir="auto">{work.course}</bdi></>}
+                    </p>
+                    <h3 className="work-card-title" dir="auto">{work.title}</h3>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="ms-auto flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                icon="edit"
-                small
-                className="work-list-action"
-                onClick={() => onEdit(work)}
-              >
-                تعديل
-              </Button>
-              <Popconfirm
-                title="حذف العمل؟"
-                description={
-                  <span className="block max-w-56 [overflow-wrap:anywhere]">{work.title}</span>
-                }
-                okText="حذف"
-                cancelText="إلغاء"
-                okButtonProps={{ danger: true, className: "max-md:!min-h-11" }}
-                cancelButtonProps={{ className: "max-md:!min-h-11" }}
-                onConfirm={() => onRemove(work.id)}
-              >
-                <Button variant="ghost" icon="close" small className="work-list-action !text-[var(--red)]">
-                  حذف
-                </Button>
-              </Popconfirm>
-            </div>
-          </div>
-        ))
+                <WorkActions
+                  work={work} onEdit={onEdit} onRemove={onRemove}
+                  onResumeReview={work.canResumeReview ? onResumeReview : undefined}
+                  busy={busy} deleting={deleting === work.id}
+                />
+              </header>
+              {work.description && <WorkDescription text={work.description} />}
+              {cardSkills.length > 0 && (
+                <section className="work-card-skill-section" aria-label={`المهارات المرتبطة بـ ${work.title}`}>
+                  <h4>المهارات</h4>
+                  <div className="chips work-card-skills">
+                    {cardSkills.map(({ id, name, status }) => (
+                      <SkillItem
+                        key={id}
+                        name={name}
+                        status={status === "confirmed" ? "confirmed" : "candidate"}
+                        statusLabel="مقترحة"
+                        showStatusLabel={status !== "confirmed"}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </article>
+            );
+          })}
+        </div>
+      ) : works.length ? (
+        <EmptyState title="لا توجد أعمال تطبيقية مطابقة لبحثك">
+          <Button small variant="secondary" icon={false} onClick={resetFilters}>
+            مسح البحث والفلاتر
+          </Button>
+        </EmptyState>
       ) : (
-        <EmptyState
-          title="لم تسجل أعمالًا بعد"
-          description="ابدأ بشيء صغير طبّقته بالفعل."
-        />
+        <EmptyState title="لم تضف أي أعمال بعد" description="أضف عملك الأول لإثراء ملفك المهاري." />
+      )}
+      {visibleWorks.length > worksPerPage && (
+        <nav className="work-list-pagination" aria-label="صفحات الأعمال التطبيقية">
+          <Pagination
+            current={page}
+            pageSize={worksPerPage}
+            total={visibleWorks.length}
+            onChange={setRequestedPage}
+            showLessItems
+            showSizeChanger={false}
+          />
+        </nav>
       )}
     </section>
   );

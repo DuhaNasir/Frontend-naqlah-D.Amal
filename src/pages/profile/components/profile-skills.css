@@ -11,6 +11,37 @@
   flex-shrink: 0;
 }
 
+.profile-skill-editor {
+  display: grid;
+  gap: 16px;
+  padding: 4px 0 12px;
+}
+
+.profile-skill-editor > p:first-child {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+  text-align: start;
+}
+
+.profile-skill-draft-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-skill-draft-chips li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.profile-skill-add { margin-block-start: 18px; }
+.profile-skills-modal .ant-modal-header,
+.profile-skills-modal .ant-modal-title { text-align: center; }
+
 @media (prefers-reduced-motion: reduce) {
   /* Ant Design listens for animationend before settling the dialog and its mask. */
   .profile-skills-modal :is(

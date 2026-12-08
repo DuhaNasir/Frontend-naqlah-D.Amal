@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { requestApi } from "../../../shared/api/apiClient.js";
 import { authApi } from "../api/authApi.js";
 import { mockAuthEnabled } from "../services/authMode.js";
-import { createLiveSession } from "../services/liveSession.js";
+import { createLiveSession, liveUserQueryKey } from "../services/liveSession.js";
 import { readLiveToken, writeLiveToken } from "../services/liveSessionStorage.js";
 
 const sessionStatus = (token, user) => {
@@ -27,7 +27,7 @@ export function useLiveSession() {
   const [signingOut, setSigningOut] = useState(false);
   const logoutPending = useRef(false);
   const user = useQuery({
-    queryKey: [...session.queryKey, "user"],
+    queryKey: liveUserQueryKey(session.queryKey),
     enabled: Boolean(session.token),
     queryFn: ({ signal }) => live.verify(session, signal),
     retry: (count, error) => count === 0 &&

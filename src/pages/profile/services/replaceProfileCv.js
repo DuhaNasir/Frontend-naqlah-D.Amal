@@ -9,12 +9,8 @@ import { confirmManualSkill } from "../../auth/services/skillReviewService.js";
 export function replaceProfileCv(state, cv, extracted, selected, manualSkills) {
   const workKeys = new Set(state.works.flatMap(({ skills }) => skills.map(skillKey)));
   const previousCandidates = new Map(state.candidates.map((skill) => [skillKey(skill.name), skill]));
-  const oldReview = new Set(state.cvReview?.skills ?? []);
-  const independent = state.confirmed.filter((name) => {
-    const key = skillKey(name);
-    const candidate = previousCandidates.get(key);
-    return workKeys.has(key) || !(candidate ? isCvCandidate(candidate) : oldReview.has(key));
-  });
+  // A new CV upload adds evidence; it does not replace or revoke earlier confirmations.
+  const independent = [...state.confirmed];
   const accepted = new Set(selected.map(skillKey));
   const manualDraft = manualSkills.filter((name) => accepted.has(skillKey(name)));
   const manual = manualDraft.reduce(
@@ -35,10 +31,8 @@ export function replaceProfileCv(state, cv, extracted, selected, manualSkills) {
         || isCvCandidate(previousCandidates.get(skillKey(skill.name))),
     ),
   );
-  const workOnlyConfirmed = confirmed.map(skillKey).filter((key) =>
-    workKeys.has(key) && !accepted.has(key) && !confirmedManual.has(key)
-      && (state.workOnlyConfirmed.includes(key)
-        || (previousCandidates.has(key) ? isCvCandidate(previousCandidates.get(key)) : oldReview.has(key))),
+  const workOnlyConfirmed = (state.workOnlyConfirmed ?? []).filter((key) =>
+    workKeys.has(key) && !accepted.has(key) && !confirmedManual.has(key),
   );
 
   return {

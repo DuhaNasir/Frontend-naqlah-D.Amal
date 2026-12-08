@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../shared/components/Button.jsx";
 import Badge from "../../shared/components/Badge.jsx";
 import Icon from "../../shared/components/Icon.jsx";
+import { academicMajors } from "../../shared/config/academicMajors.js";
 import {
   initialState,
   useNaqlah,
@@ -124,12 +125,7 @@ export default function AuthPage() {
             >
               <Select
                 placeholder="اختر تخصصك"
-                options={[
-                  "علوم الحاسب",
-                  "الذكاء الاصطناعي",
-                  "هندسة البرمجيات",
-                  "نظم المعلومات",
-                ].map((value) => ({ value, label: value }))}
+                options={academicMajors}
               />
             </Form.Item>
           )}
