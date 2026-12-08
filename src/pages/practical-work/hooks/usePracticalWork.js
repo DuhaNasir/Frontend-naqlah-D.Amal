@@ -44,7 +44,7 @@ export function usePracticalWork() {
     } catch {
       message.error({
         key: saveMessageKey,
-        content: editing ? "تعذّر حفظ التعديلات. حاول مرة أخرى." : "تعذّر حفظ العمل. حاول مرة أخرى.",
+        content: editing ? "تعذّر حفظ التعديلات. حاول مرة أخرى." : "تعذّرت إضافة العمل. حاول مرة أخرى.",
       });
       return;
     }
@@ -57,7 +57,7 @@ export function usePracticalWork() {
     }
     message.success({
       key: saveMessageKey,
-      content: editing ? "تم حفظ التعديلات." : "تم حفظ العمل.",
+      content: editing ? "تم حفظ التعديلات." : "تمت إضافة العمل بنجاح.",
     });
   };
 

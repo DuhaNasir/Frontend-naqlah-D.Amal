@@ -39,7 +39,9 @@ function rejection(status, payload) {
   const fields = Object.keys(payload?.errors ?? {}).filter(
     (field) => /^[\w.\-]+$/.test(field) && Array.isArray(payload.errors[field]),
   );
-  return new ApiError("validation", status, fields);
+  const duplicateEmail = fields.includes("email") &&
+    payload.errors.email.includes("The email has already been taken.");
+  return new ApiError(duplicateEmail ? "duplicateEmail" : "validation", status, fields);
 }
 
 export function createApiClient(baseUrl, fetchImpl = globalThis.fetch, classifyError) {
@@ -54,13 +56,14 @@ export function createApiClient(baseUrl, fetchImpl = globalThis.fetch, classifyE
     }
 
     const headers = { Accept: "application/json" };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const multipart = body instanceof FormData;
+    if (body !== undefined && !multipart) headers["Content-Type"] = "application/json";
     if (token !== undefined) {
       if (!isBearerToken(token)) throw new ApiError("unauthorized");
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const jsonBody = body === undefined ? undefined : JSON.stringify(body);
+    const requestBody = multipart || body === undefined ? body : JSON.stringify(body);
     let response;
     let text;
     try {
@@ -68,7 +71,7 @@ export function createApiClient(baseUrl, fetchImpl = globalThis.fetch, classifyE
       response = await fetchImpl(url.href, {
         method,
         headers,
-        ...(jsonBody !== undefined && { body: jsonBody }),
+        ...(requestBody !== undefined && { body: requestBody }),
         signal,
         cache: "no-store",
         credentials: "omit",

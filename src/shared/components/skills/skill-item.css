@@ -1,0 +1,77 @@
+.skill-chip.skill-item-compact {
+  min-height: 32px;
+  max-width: 100%;
+  gap: 6px;
+  padding: 3px 6px 3px 9px;
+  font-size: 13px;
+}
+
+.skill-chip.skill-item-compact > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.skill-chip.skill-item-compact > :not(:first-child) {
+  flex-shrink: 0;
+}
+
+.skill-chip.editable,
+.skill-chip.recognized {
+  border-color: #ccfbf1;
+  background: #f0fdfa;
+  color: var(--teal);
+}
+
+.skill-chip.pending {
+  border-color: var(--border);
+  background: white;
+  color: var(--ink);
+}
+
+.skill-chip.editable {
+  border-color: var(--border);
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.skill-chip.unrecognized {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.skill-chip-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.skill-chip-remove:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--teal) 12%, white);
+  color: var(--teal);
+}
+
+.skill-chip-remove:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.skill-chip-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-chip-remove {
+    transition: none;
+  }
+}

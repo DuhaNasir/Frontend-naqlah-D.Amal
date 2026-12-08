@@ -1,0 +1,40 @@
+.skill-entry {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.skill-entry > .ant-form-item,
+.skill-entry > :first-child:not(.ant-btn) {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.skill-entry > .skill-entry-form-item {
+  margin: 0;
+}
+
+.skill-entry-form-item .ant-form-item-control-input-content {
+  min-width: 0;
+}
+
+.skill-entry-input {
+  min-width: 0;
+  min-height: var(--control-height);
+  width: 100%;
+}
+
+.skill-entry > .btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding-inline: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .skill-entry > .btn {
+    min-height: 44px;
+  }
+}

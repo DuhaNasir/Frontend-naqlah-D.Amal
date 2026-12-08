@@ -697,9 +697,20 @@ Students can enter practical work information, including:
 
 - Work title
 - Work type
+- Optional description
 - Applied concepts
 
-Saved course associations and descriptions are preserved when existing work is edited.
+Saved course associations and descriptions are preserved when existing MOCK work is edited.
+
+The work editor has two steps for details and concepts. MOCK and LIVE require at least one added concept chip. Unadded text in the concept input must be added or cleared before saving. The optional description preserves Arabic and English text and line breaks.
+
+In LIVE, saving a new work or editing its type, description, or concepts triggers skill extraction using the existing work ID. A title-only edit skips extraction. The editor stays on the concepts step after a LIVE save. Removing a suggested skill chip changes only the review draft. Confirming or rejecting pending candidates requires explicit submission. An explicit review URL can restore the workflow after refresh. The normal work list stays closed and offers an action in the menu of works with pending candidates or saved extraction retries. Extraction checkpoints are scoped to the student and browser. Unsaved chip choices are discarded on reload. Closing the editor leaves the saved work and its pending candidates intact.
+
+LIVE deletion uses the server and refreshes works, candidates, and confirmed skills. Skill-evidence recalculation after edits and deletion is incomplete on the backend, so the confirmed list can retain outdated skills until recalculation is fixed. External courses and server-side Roadmap linkage remain outside this integration. If a create response is lost, the browser blocks another create for that student until the outcome can be reconciled. Automatic reconciliation requires an idempotent create contract or server lookup.
+
+LIVE confirmed skills use the student-scoped query in `src/shared/api/studentSkills.js`. The independent CV branch should share that key and the candidate adapter when integrated. Both CV and Profile also touch `NaqlahContext.jsx`, and CV independently changes `SkillExtractionPanel.jsx`.
+
+Task 07 notes for final UI polish include placing step numbers above their labels on desktop and mobile, aligning and spacing the connectors, simplifying the review text hierarchy, refining chip spacing and wrapping, and checking button sizes, modal padding, and responsive consistency against Naqlah patterns.
 
 PDF analysis of practical work is not currently implemented.
 

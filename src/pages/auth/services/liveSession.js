@@ -1,5 +1,7 @@
 import { ApiError, cancelledRequest } from "../../../shared/api/apiClient.js";
 
+export const liveUserQueryKey = (scope) => [...scope, "user"];
+
 let nextScope = 0;
 
 function newSession(token) {
