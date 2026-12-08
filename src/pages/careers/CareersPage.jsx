@@ -29,7 +29,7 @@ const ready = mockAuthEnabled
   const show =
     !state.logged ||
     state.pathMode === "direct" ||
-    (state.pathMode === "interest" && ready);
+    ready;
 
 const live = useCareerRecommendations(
   !mockAuthEnabled && state.logged && show
