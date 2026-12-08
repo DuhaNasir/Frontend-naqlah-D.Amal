@@ -114,11 +114,6 @@ export default function AppLayout() {
                 <Icon name="user" />
               </NavLink>
             </Tooltip>
-            <Tooltip title="الإعدادات">
-              <NavLink to="/settings" aria-label="الإعدادات">
-                <Icon name="settings" />
-              </NavLink>
-            </Tooltip>
             <Tooltip title="تسجيل الخروج">
               <button
                 disabled={signingOut}
