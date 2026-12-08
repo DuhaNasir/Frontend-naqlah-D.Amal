@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { candidatesQuery, confirmedSkillsQuery, saveCandidateDecisions } from "../../../shared/api/studentSkills.js";
+import { invalidateConfirmedSkillQueries, refreshConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
 import { getCareer } from "../../careers/services/careerCatalog.js";
 import { getCourse } from "../../roadmap/services/roadmapService.js";
 import {
@@ -112,6 +113,7 @@ export function useLivePracticalWork() {
     signal.throwIfAborted();
     rememberReview(work.id, false);
     await fresh(candidateOptions);
+    await refreshConfirmedSkillQueries(client, studentQueryKey, apiRequest);
   }
 
   function save(values) {
@@ -174,7 +176,7 @@ export function useLivePracticalWork() {
         await Promise.all([
           client.invalidateQueries({ queryKey: listOptions.queryKey }),
           client.invalidateQueries({ queryKey: candidateOptions.queryKey }),
-          client.invalidateQueries({ queryKey: confirmedSkillsQuery(studentQueryKey, apiRequest).queryKey }),
+          invalidateConfirmedSkillQueries(client, studentQueryKey, apiRequest),
         ]);
       } finally {
         if (!signal.aborted) setDeleting(null);
@@ -197,7 +199,7 @@ export function useLivePracticalWork() {
       signal.throwIfAborted();
       const [latest] = await Promise.all([
         fresh(candidateOptions),
-        fresh(confirmedSkillsQuery(studentQueryKey, apiRequest)),
+        refreshConfirmedSkillQueries(client, studentQueryKey, apiRequest),
       ]);
       signal.throwIfAborted();
       const remaining = workCandidates(latest, reviewId).filter(({ status }) => status === "pending");

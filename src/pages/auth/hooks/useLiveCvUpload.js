@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { candidatesQuery, confirmedSkillsQuery, extractCv, getCandidates } from "../api/liveCvApi.js";
 import { canUploadFirstCv, claimFirstCvUpload, cvUploadStatus, markCvUpload, validateCvFile } from "../services/liveCvEligibility.js";
+import { invalidateConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
 
 export function useLiveCvUpload(onReview) {
   const { apiRequest, studentQueryKey, studentId, patch } = useNaqlah();
@@ -63,7 +64,7 @@ export function useLiveCvUpload(onReview) {
       if (signal.aborted) return;
       client.setQueryData(options.queryKey, [...current, ...extracted.candidates]);
       void client.invalidateQueries({ queryKey: options.queryKey, exact: true, refetchType: "none" });
-      void client.invalidateQueries({ queryKey: confirmedSkillsQuery(studentQueryKey, apiRequest).queryKey });
+      void invalidateConfirmedSkillQueries(client, studentQueryKey, apiRequest);
       setFile(null);
       onReview(extracted);
     } catch (error) {

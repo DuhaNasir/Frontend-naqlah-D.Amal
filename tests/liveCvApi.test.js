@@ -6,6 +6,7 @@ import {
   candidatesQuery, confirmedSkillsQuery, extractCv, pendingCandidates, submitCandidateDecisions,
 } from "../src/pages/auth/api/liveCvApi.js";
 import { canUploadFirstCv, cvUploadStatus, markCvUpload, recordCvRegistration, validateCvFile } from "../src/pages/auth/services/liveCvEligibility.js";
+import { confirmedSkillQueries, refreshConfirmedSkillQueries } from "../src/shared/api/confirmedSkillCache.js";
 
 const row = (id, status = "pending", source = 22) => ({
   candidate_id: id,
@@ -158,4 +159,32 @@ test("the CV guard requires fresh registration proof and blocks existing or unce
   recordCvRegistration("2", true, tab);
   recordCvRegistration("2", false, tab);
   assert.equal(canUploadFirstCv(current("2"), []), false);
+});
+
+test("shared confirmed-skill refresh updates Profile and Practical Work caches without crossing students", async (t) => {
+  const client = new QueryClient();
+  t.after(() => client.clear());
+  const scope = ["live-student", 31];
+  const otherScope = ["live-student", 32];
+  let names = ["Git"];
+  const request = async (path) => path.endsWith("/confirmed")
+    ? { data: { confirmed: names.map((name, index) => ({ skill_id: index + 1, skill_name: name })) } }
+    : { confirmed_skills: names };
+
+  const queries = confirmedSkillQueries(scope, request);
+  const other = confirmedSkillQueries(otherScope, request);
+  assert.notDeepEqual(queries.map(({ queryKey }) => queryKey), other.map(({ queryKey }) => queryKey));
+  await Promise.all(queries.map((query) => client.fetchQuery(query)));
+  await Promise.all(other.map((query) => client.fetchQuery(query)));
+
+  names = ["Git", "Python"];
+  await refreshConfirmedSkillQueries(client, scope, request);
+  assert.deepEqual(client.getQueryData(queries[0].queryKey).map(({ name }) => name), names);
+  assert.deepEqual(client.getQueryData(queries[1].queryKey), names);
+  assert.deepEqual(client.getQueryData(other[0].queryKey).map(({ name }) => name), ["Git"]);
+
+  // A rejected candidate is not part of the authoritative confirmed collection.
+  names = ["Git"];
+  await refreshConfirmedSkillQueries(client, scope, request);
+  assert.deepEqual(client.getQueryData(queries[1].queryKey), ["Git"]);
 });

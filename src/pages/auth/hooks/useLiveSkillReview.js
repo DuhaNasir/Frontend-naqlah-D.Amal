@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { candidatesQuery, confirmedSkillsQuery, pendingCandidates, submitCandidateDecisions } from "../api/liveCvApi.js";
+import { refreshConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
 
 export function useLiveSkillReview({ sourceId, candidateIds, onComplete }) {
   const { apiRequest, studentQueryKey } = useNaqlah();
@@ -45,7 +46,7 @@ export function useLiveSkillReview({ sourceId, candidateIds, onComplete }) {
       signal.throwIfAborted();
       const [latest] = await Promise.all([
         refresh(options),
-        refresh(confirmedSkillsQuery(studentQueryKey, apiRequest)),
+        refreshConfirmedSkillQueries(client, studentQueryKey, apiRequest),
       ]);
       signal.throwIfAborted();
       const remaining = pendingCandidates(latest).some(({ id }) => selections.has(id) && !saved.current.has(id));
