@@ -39,7 +39,9 @@ function rejection(status, payload) {
   const fields = Object.keys(payload?.errors ?? {}).filter(
     (field) => /^[\w.\-]+$/.test(field) && Array.isArray(payload.errors[field]),
   );
-  return new ApiError("validation", status, fields);
+  const duplicateEmail = fields.includes("email") &&
+    payload.errors.email.includes("The email has already been taken.");
+  return new ApiError(duplicateEmail ? "duplicateEmail" : "validation", status, fields);
 }
 
 export function createApiClient(baseUrl, fetchImpl = globalThis.fetch, classifyError) {
