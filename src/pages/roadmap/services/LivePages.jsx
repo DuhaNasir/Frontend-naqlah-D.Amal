@@ -54,8 +54,6 @@ function selectedCareer(s) {
 export function LiveDashboard() {
   const q = useLiveSummary();
   const s = q.data;
-  const r = useLiveRoadmap(s?.state === "active");
-  const v = roadmapView(r.data);
 
   const career = selectedCareer(s),
     name = career?.name || s?.selected_pathway?.name;
@@ -64,8 +62,15 @@ export function LiveDashboard() {
     next = s?.progress?.next_activity ?? null,
     project = s?.progress?.suggested_project ?? null;
 
-  const skills = s?.confirmed_skills ?? [],
-    history = r.isSuccess ? v.history : [];
+  const skills = s?.confirmed_skills ?? [];
+  const hasHistory = Array.isArray(s?.completedActivities);
+  const history = hasHistory
+    ? Array.from(
+        new Map(
+          s.completedActivities.map((item) => [item.item_id, item])
+        ).values()
+      )
+    : [];
 
   const action =
     s?.state === "chosen"
@@ -112,7 +117,7 @@ export function LiveDashboard() {
               ],
               [
                 "سجل الإنجاز",
-                s.state === "active" && !r.isSuccess ? "—" : history.length,
+                hasHistory ? history.length : "—",
                 "الأنشطة المكتملة",
                 "book",
                 "purple",
@@ -260,8 +265,8 @@ export function LiveDashboard() {
                   <Icon name="clock" size={18} />
                 </div>
 
-                {s.state === "active" && !r.isSuccess ? (
-                  <Status q={r} />
+                {!hasHistory ? (
+                  <p>سجل الإنجازات غير متاح حاليًا.</p>
                 ) : history.length ? (
                   history
                     .slice(-3)
