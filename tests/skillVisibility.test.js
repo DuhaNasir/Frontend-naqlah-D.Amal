@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {skillVisibility} from '../src/pages/roadmap/services/skillVisibility.js';
+const gap={state:'conventional',required:[{skill_id:1,skill_name:'HTML'},{skill_id:2,skill_name:'CSS'},{skill_id:3,skill_name:'Testing'}],matched:[{skill_id:1,skill_name:'HTML'},{skill_id:2,skill_name:'CSS'}]};
+const item={item_id:9,skill_id:3,title:'Testing',status:'pending'};
+const old={item_id:8,skill_id:1,title:'html',path_id:1};
+const view={roadmap:{path_id:1,carried_items:[8]},items:[item],next:item,history:[old],percent:50};
+test('carried completion wins, confirmed separate, next stays available',()=>{assert.deepEqual(skillVisibility(view,gap,[],1).map(r=>r.status),['completed','confirmed','available']);assert.equal(view.percent,50);});
+test('other path does not inherit completion or active items',()=>{assert.deepEqual(skillVisibility(view,gap,[],2).map(r=>r.status),['confirmed','confirmed','unplanned']);});
+test('missing career details preserves active item',()=>{assert.equal(skillVisibility(view,null,[],1).find(r=>r.title==='Testing').status,'available');});
