@@ -17,6 +17,7 @@ import {
   useLiveRoadmap,
   errorText,
 } from "./liveQueries.js";
+import { refreshRoadmapCompletionData } from "./roadmapCompletionRefresh.js";
 import { roadmapView, activityRoute, isAvailable } from "./roadmapService.js";
 import { refreshDashboard } from "../../dashboard/services/dashboardService.js";
 import { submitProject } from "./roadmapApi.js";
@@ -470,7 +471,7 @@ function LiveSkillItem({ id }) {
   const [workId, setWorkId] = useState(null);
 
   const client = useQueryClient();
-  const { api, scope, keys } = useRoadmapSession();
+  const { api, scope, apiRequest, studentId } = useRoadmapSession();
   const navigate = useNavigate();
 
   const m = useMutation({
@@ -492,8 +493,12 @@ function LiveSkillItem({ id }) {
 
     onSuccess: async (data) => {
       if (data.result.completed === true) {
-        await refreshDashboard(client, scope, { roadmap: true });
-        navigate("/roadmap");
+        await refreshRoadmapCompletionData(client, { scope, apiRequest, studentId });
+        const params = new URLSearchParams({
+          roadmapWork: data.workId,
+          roadmapSkill: i.title,
+        });
+        navigate(`/projects?${params.toString()}`);
       }
     },
 

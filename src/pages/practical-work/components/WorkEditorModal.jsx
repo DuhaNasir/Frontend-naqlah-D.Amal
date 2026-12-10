@@ -3,6 +3,7 @@ import { Checkbox, Form, Input, Modal, Select } from "antd";
 import Button from "../../../shared/components/Button.jsx";
 import SkillItem from "../../../shared/components/skills/SkillItem.jsx";
 import { SkillEntry, SkillEntryInput } from "../../../shared/components/skills/SkillEntry.jsx";
+import { skillKey } from "../../auth/services/demoExtraction.js";
 import { associatedWorkSkills, conceptDraftError, conceptEntryError, workEditorFields, workTypes } from "../services/workEditorValues.js";
 import WorkConceptChips from "./WorkConceptChips.jsx";
 import WorkEditorReview from "./WorkEditorReview.jsx";
@@ -86,9 +87,20 @@ function ConceptInput({ value, onChange, id, live, disabled, associatedSkills = 
   );
 }
 
-function WorkEditorForm({ editing, suggestedDetails, onSave, onClose, live, busy, error }) {
+function WorkEditorForm({ editing, suggestedDetails, roadmapSkill, onSave, onClose, live, busy, error }) {
   const [step, setStep] = useState(1);
   const initial = editing ? workEditorFields(editing) : undefined;
+  const initialValues = initial && roadmapSkill
+    ? {
+      ...initial,
+      concepts: {
+        ...initial.concepts,
+        items: initial.concepts.items.some((name) => skillKey(name) === skillKey(roadmapSkill))
+          ? initial.concepts.items
+          : [...initial.concepts.items, roadmapSkill],
+      },
+    }
+    : initial;
   const typeOptions = initial && !workTypes.some(({ value }) => value === initial.type)
     ? [...workTypes, { value: initial.type, label: "نوع غير مدرج", disabled: true }]
     : workTypes;
@@ -117,7 +129,7 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, onClose, live, busy
         className="work-editor-form"
         layout="vertical"
         disabled={busy}
-        initialValues={initial ?? {
+        initialValues={initialValues ?? {
           ...suggestedDetails,
           type: suggestedDetails.title ? "مشروع" : undefined,
         }}
@@ -195,7 +207,7 @@ function WorkEditorForm({ editing, suggestedDetails, onSave, onClose, live, busy
   );
 }
 
-export default function WorkEditorModal({ open, editing, suggestedDetails, onClose, onSave, live = false, busy = false, error, review }) {
+export default function WorkEditorModal({ open, editing, suggestedDetails, roadmapSkill, onClose, onSave, live = false, busy = false, error, review }) {
   return (
     <Modal
       title={review ? "مراجعة المهارات" : editing ? "بيانات العمل" : "إضافة عمل"}
@@ -216,12 +228,13 @@ export default function WorkEditorModal({ open, editing, suggestedDetails, onClo
       }}
     >
       {review ? (
-        <WorkEditorReview key={review.reviewId} review={review} />
+        <WorkEditorReview key={review.reviewId} review={review} roadmapSkill={roadmapSkill} />
       ) : (
         <WorkEditorForm
           key={editing?.id ?? suggestedDetails.title ?? "add"}
           editing={editing}
           suggestedDetails={suggestedDetails}
+          roadmapSkill={roadmapSkill}
           onSave={onSave}
           onClose={onClose}
           live={live}

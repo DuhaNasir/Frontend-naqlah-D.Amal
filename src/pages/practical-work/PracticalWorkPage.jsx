@@ -41,6 +41,7 @@ function LivePracticalWork() {
       )}
       <WorkEditorModal
         live open={live.editorOpen} editing={live.editing}
+        roadmapSkill={live.roadmapSkill}
         suggestedDetails={live.suggestedDetails}
         onClose={live.closeEditor} onSave={live.save}
         busy={live.busy} error={live.error}
