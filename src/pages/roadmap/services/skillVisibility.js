@@ -12,7 +12,8 @@ export function skillVisibility(view, gap, confirmed = [], pathId) {
   const rows = [];
   const add = (skill, status, item) => {
     if (!key(skill) || rows.some(r => same(r.skill, skill))) return;
-    rows.push({skill, title:name(skill), status, item});
+    rows.push({skill, title:name(skill), status, item,
+      skillConfirmed: confirmed.some(confirmedSkill => same(confirmedSkill, skill))});
   };
   for (const i of completed) add(i, 'completed', items.find(x => String(x.item_id) === String(i.item_id) && x.status === 'completed'));
   for (const s of required ?? []) if (matched.some(m => same(m,s)) && !items.some(i => same(i,s))) add(s,'confirmed');

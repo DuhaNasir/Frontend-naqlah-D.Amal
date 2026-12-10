@@ -8,3 +8,13 @@ const view={roadmap:{path_id:1,carried_items:[8]},items:[item],next:item,history
 test('carried completion wins, confirmed separate, next stays available',()=>{assert.deepEqual(skillVisibility(view,gap,[],1).map(r=>r.status),['completed','confirmed','available']);assert.equal(view.percent,50);});
 test('other path does not inherit completion or active items',()=>{assert.deepEqual(skillVisibility(view,gap,[],2).map(r=>r.status),['confirmed','confirmed','unplanned']);});
 test('missing career details preserves active item',()=>{assert.equal(skillVisibility(view,null,[],1).find(r=>r.title==='Testing').status,'available');});
+test('completed item keeps review action only until its roadmap skill is confirmed',()=>{
+ const completed={...item,status:'completed'};
+ const completedView={...view,items:[completed],next:null,history:[]};
+ const withoutConfirmation=skillVisibility(completedView,gap,[],1).find(r=>r.title==='Testing');
+ const withConfirmation=skillVisibility(completedView,gap,[{skill_id:3,skill_name:'Testing'}],1).find(r=>r.title==='Testing');
+ assert.equal(withoutConfirmation.status,'completed');
+ assert.equal(withoutConfirmation.skillConfirmed,false);
+ assert.equal(withConfirmation.status,'completed');
+ assert.equal(withConfirmation.skillConfirmed,true);
+});

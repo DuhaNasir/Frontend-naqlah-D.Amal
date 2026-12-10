@@ -6,10 +6,11 @@ import { useNaqlah } from "../../../shared/context/NaqlahContext.jsx";
 import { candidatesQuery, confirmedSkillsQuery, saveCandidateDecisions } from "../../../shared/api/studentSkills.js";
 import { invalidateConfirmedSkillQueries, refreshConfirmedSkillQueries } from "../../../shared/api/confirmedSkillCache.js";
 import { getCareer } from "../../careers/services/careerCatalog.js";
+import { refreshDashboard } from "../../dashboard/services/dashboardService.js";
 import { getCourse } from "../../roadmap/services/roadmapService.js";
 import {
   createCheckpointKey, definitelyRefused, deleteLiveWork, extractWork, isWorkId, readWorkReviews,
-  saveLiveWork, workCandidates, worksQuery, writeWorkReviews,
+  roadmapSkillCandidates, saveLiveWork, workCandidates, worksQuery, writeWorkReviews,
 } from "../services/livePracticalWork.js";
 
 const validationLabels = {
@@ -37,6 +38,9 @@ export function useLivePracticalWork() {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const workParam = params.get("work");
+  const roadmapWorkParam = params.get("roadmapWork");
+  const roadmapSkill = params.get("roadmapSkill")?.trim() || null;
+  const roadmapEditId = isWorkId(roadmapWorkParam) && roadmapSkill ? roadmapWorkParam : null;
   const [reviews, setReviews] = useState(() => readWorkReviews(studentId));
   const [openingReviewId, setOpeningReviewId] = useState(null);
   const reviewId = openingReviewId ?? (isWorkId(workParam) ? workParam : null);
@@ -45,8 +49,9 @@ export function useLivePracticalWork() {
   const candidateOptions = candidatesQuery(studentQueryKey, apiRequest);
   const list = useQuery(listOptions);
   const candidates = useQuery(candidateOptions);
-  const detailOptions = worksQuery(studentQueryKey, apiRequest, reviewId);
-  const detail = useQuery({ ...detailOptions, enabled: detailOptions.enabled && Boolean(reviewId) });
+  const detailId = roadmapEditId ?? reviewId;
+  const detailOptions = worksQuery(studentQueryKey, apiRequest, detailId);
+  const detail = useQuery({ ...detailOptions, enabled: detailOptions.enabled && Boolean(detailId) });
   const [editor, setEditor] = useState(null);
   const [error, setError] = useState("");
   const [reviewError, setReviewError] = useState("");
@@ -68,6 +73,12 @@ export function useLivePracticalWork() {
   useEffect(() => {
     if (suggestedTitle && !reviewId && !pendingCreate(studentId)) setEditor({ mode: "add" });
   }, [suggestedTitle, reviewId, studentId]);
+
+  useEffect(() => {
+    if (roadmapEditId && detail.data && !reviewId && !editor) {
+      setEditor({ mode: "edit", work: detail.data });
+    }
+  }, [roadmapEditId, detail.data, reviewId, editor]);
 
   async function run(operation, onError) {
     if (active.current || !apiRequest) return;
@@ -99,8 +110,12 @@ export function useLivePracticalWork() {
       const next = new URLSearchParams(previous);
       next.delete("activity");
       next.delete("course");
+      next.delete("roadmapWork");
       if (id) next.set("work", id);
-      else next.delete("work");
+      else {
+        next.delete("work");
+        next.delete("roadmapSkill");
+      }
       return next;
     }, { replace: true });
   }
@@ -193,7 +208,10 @@ export function useLivePracticalWork() {
   function decisions(choices) {
     setReviewError("");
     return run(async (signal) => {
-      const current = workCandidates(await fresh(candidateOptions), reviewId);
+      const allCurrent = workCandidates(await fresh(candidateOptions), reviewId);
+      const current = roadmapSkill
+        ? roadmapSkillCandidates(allCurrent, reviewId, roadmapSkill)
+        : allCurrent;
       signal.throwIfAborted();
       let failure;
       try {
@@ -206,9 +224,13 @@ export function useLivePracticalWork() {
       const [latest] = await Promise.all([
         fresh(candidateOptions),
         refreshConfirmedSkillQueries(client, studentQueryKey, apiRequest),
+        refreshDashboard(client, studentQueryKey, { roadmap: true }),
       ]);
       signal.throwIfAborted();
-      const remaining = workCandidates(latest, reviewId).filter(({ status }) => status === "pending");
+      const latestForWork = workCandidates(latest, reviewId);
+      const remaining = (roadmapSkill
+        ? roadmapSkillCandidates(latestForWork, reviewId, roadmapSkill)
+        : latestForWork).filter(({ status }) => status === "pending");
       if (failure && remaining.some(({ id }) => choices.has(id))) throw failure;
       if (remaining.length) {
         rememberReview(reviewId, false);
@@ -230,7 +252,7 @@ export function useLivePracticalWork() {
           reviews.some(({ id, needsExtraction }) => id === work.id && (needsExtraction || !candidates.isSuccess)),
       };
     }),
-    list, candidates, detail, busy, deleting, error, reviewError, reviewId,
+    list, candidates, detail, busy, deleting, error, reviewError, reviewId, roadmapSkill,
     confirmedSkills: state.confirmed,
     needsExtraction: recovery?.needsExtraction,
     extractionComplete: recovery?.needsExtraction === false,
@@ -241,7 +263,19 @@ export function useLivePracticalWork() {
     editing: editor?.work,
     openAdd: () => { setError(""); setEditor({ mode: "add" }); },
     openEdit: (work) => { setError(""); setEditor({ mode: "edit", work }); },
-    closeEditor: () => { if (!active.current) setEditor(null); },
+    closeEditor: () => {
+      if (!active.current) {
+        setEditor(null);
+        if (roadmapEditId) {
+          setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.delete("roadmapWork");
+            next.delete("roadmapSkill");
+            return next;
+          }, { replace: true });
+        }
+      }
+    },
     closeReview: () => {
       if (!active.current) {
         if (recovery && !recovery.needsExtraction && candidates.isSuccess &&

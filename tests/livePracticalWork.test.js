@@ -3,7 +3,7 @@ import test from "node:test";
 import { QueryClient } from "@tanstack/react-query";
 import { candidatesQuery, confirmedSkillsQuery, readCandidate, saveCandidateDecisions } from "../src/shared/api/studentSkills.js";
 import {
-  candidateChoices, createWorkOnce, deleteLiveWork, extractWork, readWorkReviews, saveLiveWork, workCandidates,
+  candidateChoices, createWorkOnce, deleteLiveWork, extractWork, readWorkReviews, roadmapSkillCandidates, saveLiveWork, workCandidates,
   workPayload, worksQuery, writeWorkReviews,
 } from "../src/pages/practical-work/services/livePracticalWork.js";
 import { workReviewChips } from "../src/pages/practical-work/services/workReviewChips.js";
@@ -339,4 +339,22 @@ test("edit display keeps work-scoped extracted skills separate from saved concep
     assert.deepEqual(workPayload({ title: work.title, type: work.type, concepts: fixture.concepts }).concepts, fixture.concepts);
     assert.ok(shown.every(({ candidates }) => candidates.every(({ id, skillId, status }) => id && skillId && status === "confirmed")));
   }
+});
+
+test("Roadmap review only accepts a candidate for the exact skill and saved work", () => {
+  const rows = [
+    { candidate_id: 1, source_id: 7, source_type: "practical_work", skill_name: "HTML", status: "pending" },
+    { candidate_id: 2, source_id: 7, source_type: "practical_work", skill_name: "CSS", status: "pending" },
+    { candidate_id: 3, source_id: 8, source_type: "practical_work", skill_name: "HTML", status: "pending" },
+    { candidate_id: 4, source_id: 7, source_type: "cv", skill_name: "HTML", status: "pending" },
+  ].map((row) => ({
+    id: String(row.candidate_id),
+    sourceId: String(row.source_id),
+    sourceType: row.source_type,
+    name: row.skill_name,
+    status: row.status,
+  }));
+
+  assert.deepEqual(roadmapSkillCandidates(rows, "7", "html").map(({ id }) => id), ["1"]);
+  assert.deepEqual(roadmapSkillCandidates(rows, "7", "React"), []);
 });

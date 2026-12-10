@@ -1,6 +1,7 @@
 import { responseError, readCandidate } from "../../../shared/api/studentSkills.js";
 import { conceptDraftError, conceptEntryError, workEditorFields } from "./workEditorValues.js";
 import { ApiError } from "../../../shared/api/apiClient.js";
+import { skillKey } from "../../auth/services/demoExtraction.js";
 
 const base = "/api/practical-works";
 export const isWorkId = (value) => /^[1-9]\d*$/.test(String(value)) && Number.isSafeInteger(Number(value));
@@ -98,6 +99,12 @@ export async function extractWork(request, id, signal) {
 export const workCandidates = (rows, id) => rows.filter(
   (candidate) => isWorkSource(candidate.sourceType) && candidate.sourceId === String(id),
 );
+
+export const roadmapSkillCandidates = (rows, workId, skillName) => {
+  const target = skillKey(skillName ?? "");
+  if (!target) return [];
+  return workCandidates(rows, workId).filter(({ name }) => skillKey(name) === target);
+};
 
 export function candidateChoices(candidates, removed) {
   return new Map(candidates.filter(({ status }) => status === "pending")

@@ -1,22 +1,29 @@
 import { useState } from "react";
 import Button from "../../../shared/components/Button.jsx";
-import { candidateChoices, workCandidates } from "../services/livePracticalWork.js";
+import { candidateChoices, roadmapSkillCandidates, workCandidates } from "../services/livePracticalWork.js";
 import { workReviewChips } from "../services/workReviewChips.js";
 import WorkConceptChips from "./WorkConceptChips.jsx";
 import { Spin } from "antd";
+import { skillKey } from "../../auth/services/demoExtraction.js";
 
-export default function WorkEditorReview({ review }) {
+export default function WorkEditorReview({ review, roadmapSkill }) {
   const [removed, setRemoved] = useState(() => new Set());
   const { needsExtraction, extractionComplete, busy } = review;
   const work = review.detail.data;
-  const candidates = workCandidates(review.candidates.data ?? [], review.reviewId);
+  const allCandidates = workCandidates(review.candidates.data ?? [], review.reviewId);
+  const candidates = roadmapSkill
+    ? roadmapSkillCandidates(allCandidates, review.reviewId, roadmapSkill)
+    : allCandidates;
   const pending = candidates.filter(({ status }) => status === "pending");
   const kept = pending.filter(({ id }) => !removed.has(id));
   const canExtract = Boolean(work?.concepts.length) &&
     (needsExtraction || (!candidates.length && !extractionComplete));
   const unavailable = review.detail.isError || review.candidates.isError;
   const ready = work && review.candidates.isSuccess && !unavailable;
-  const chips = workReviewChips(work?.concepts ?? [], canExtract ? [] : candidates, review.confirmedSkills, removed);
+  const concepts = roadmapSkill
+    ? (work?.concepts ?? []).filter((name) => skillKey(name) === skillKey(roadmapSkill))
+    : work?.concepts ?? [];
+  const chips = workReviewChips(concepts, canExtract ? [] : candidates, review.confirmedSkills, removed);
 
   function removePending(id) {
     const chip = chips.find((item) => item.id === id);
@@ -55,7 +62,9 @@ export default function WorkEditorReview({ review }) {
             />
             {!canExtract && kept.length === 0 && (
               <p className="small">
-                {pending.length
+                {roadmapSkill && candidates.length === 0
+                  ? `لم يظهر اقتراح مطابق لمهارة ${roadmapSkill} من الخادم. لم يتم تأكيد مهارة أخرى.`
+                  : pending.length
                   ? "أزلت كل المهارات المقترحة. احفظ اختياراتك لاستبعادها."
                   : "لا توجد مهارات جديدة بانتظار المراجعة."}
               </p>
